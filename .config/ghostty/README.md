@@ -58,4 +58,4 @@ Then launch Ghostty. The theme is selected with `theme = vague`.
 - `background-blur` is not set because GNOME does not expose a per-app blur interface. The 0.97 opacity is nearly opaque on purpose.
 - Some libadwaita apps may still show only a close button, regardless of the GNOME `button-layout` setting.
 - The stow package ships `~/.local/share/nautilus-python/extensions/ghostty.py`, Ghostty's official Nautilus extension. With `nautilus-python` installed, it adds a top-level **Open in Ghostty** item.
-- It also ships `~/.local/share/applications/com.mitchellh.ghostty.desktop`, so Ghostty appears in the GNOME app grid. See `../../SILVERBLUE.md`.
+- The Ghostty RPM installs the app-grid desktop entry and icons. The stow package does not override them; a portable install creates its own local desktop file manually. See `../../SILVERBLUE.md`.

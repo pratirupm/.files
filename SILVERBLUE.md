@@ -101,7 +101,7 @@ You only need `uv python install 3.14` if you specifically want a separate uv-ma
 ## 5. Clone and stow the configs
 
 ```sh
-mkdir -p ~/.config ~/.local/share/applications ~/.local/share/nautilus-python/extensions
+mkdir -p ~/.config ~/.local/share/nautilus-python/extensions
 git clone https://github.com/pratirupm/.files.git ~/.files
 cd ~/.files
 
@@ -117,7 +117,6 @@ Expected links:
 ~/.config/zsh           -> .files/.config/zsh
 ~/.config/ghostty       -> .files/.config/ghostty
 ~/.config/starship.toml -> .files/.config/starship.toml
-~/.local/share/applications/com.mitchellh.ghostty.desktop -> .files/.local/share/applications/com.mitchellh.ghostty.desktop
 ~/.local/share/nautilus-python/extensions/ghostty.py -> .files/.local/share/nautilus-python/extensions/ghostty.py
 ```
 
@@ -168,7 +167,7 @@ ghostty +list-themes | grep -i vague
 ghostty
 ```
 
-The config uses `0xProto Nerd Font Mono`; install it on a fresh machine if `ghostty +list-fonts` does not show it. The user desktop file from the stow package makes Ghostty appear in the GNOME app grid.
+The config uses `0xProto Nerd Font Mono`; install it on a fresh machine if `ghostty +list-fonts` does not show it. The Ghostty RPM installs the app-grid desktop entry and icons, so no user desktop override is needed.
 
 ## 9. Nautilus: Open in Ghostty
 

@@ -14,8 +14,6 @@ The repo is one stow package that mirrors `$HOME`. There are no install scripts,
 │   ├── zsh/        Antidote + Oh My Zsh, Python/uv
 │   ├── ghostty/    Vague theme, tabs and splits
 │   └── starship.toml
-├── .local/share/applications/
-│   └── com.mitchellh.ghostty.desktop
 ├── .local/share/nautilus-python/extensions/
 │   └── ghostty.py
 ├── README.md
@@ -26,7 +24,7 @@ The repo is one stow package that mirrors `$HOME`. There are no install scripts,
 ## Quick start
 
 ```sh
-mkdir -p ~/.config ~/.local/share/applications ~/.local/share/nautilus-python/extensions
+mkdir -p ~/.config ~/.local/share/nautilus-python/extensions
 git clone https://github.com/pratirupm/.files.git ~/.files
 cd ~/.files
 
