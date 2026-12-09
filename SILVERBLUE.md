@@ -161,7 +161,7 @@ The config uses `0xProto Nerd Font Mono`; install it on a fresh machine if `ghos
 
 Fedora's Nautilus is patched to open **Ptyxis** from its built-in terminal action, so `xdg-terminal-exec` and the default-terminal gsettings do not change it. Add Ghostty as a context-menu action with `nautilus-open-any-terminal`.
 
-`nautilus-python`, `make`, and `gettext` come from step 2. Build and install the extension as your user:
+`nautilus-python`, `make`, and `gettext` come from step 2. Build and install the extension as your user — **do not use sudo**:
 
 ```sh
 git clone --depth=1 https://github.com/Stunkymonkey/nautilus-open-any-terminal.git \
@@ -172,15 +172,28 @@ gsettings set com.github.stunkymonkey.nautilus-open-any-terminal terminal ghostt
 nautilus -q
 ```
 
-Reopen Files and right-click a folder. **Open in Ghostty** should appear. Ghostty is set to `gtk-single-instance = false` so the requested working directory is honored.
+As a normal user this writes only under `~/.local/share`:
 
-To remove the action later:
+- `nautilus-python/extensions/nautilus_open_any_terminal.py`
+- `glib-2.0/schemas/com.github.stunkymonkey.nautilus-open-any-terminal.gschema.xml`
+- `glib-2.0/schemas/gschemas.compiled`
+- `locale/*/LC_MESSAGES/nautilus-open-any-terminal.mo`
+
+The only system-level piece is the `nautilus-python` rpm-ostree layer. Reopen Files and right-click a folder; **Open in Ghostty** should appear. Ghostty is set to `gtk-single-instance = false` so the requested working directory is honored.
+
+To remove it completely:
 
 ```sh
+dconf reset -f /com/github/stunkymonkey/nautilus-open-any-terminal/
 cd ~/.local/src/nautilus-open-any-terminal
 make uninstall-nautilus
+glib-compile-schemas ~/.local/share/glib-2.0/schemas
+cd ~
+rm -rf ~/.local/src/nautilus-open-any-terminal
 nautilus -q
 ```
+
+`make uninstall-nautilus` removes the extension, schema XML, and locale files. The `gschemas.compiled` cache remains, so recompile the user schema directory after removing the XML.
 
 ## 10. Remove Firefox residue
 
