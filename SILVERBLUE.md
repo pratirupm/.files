@@ -22,7 +22,7 @@ sudo rpm-ostree refresh-md
 
 ## 2. Remove Firefox and layer the system packages
 
-One transaction removes Firefox and installs zsh, Neovim, Ghostty, Helium, stow, and the build tools:
+One transaction removes Firefox and installs zsh, Neovim, Ghostty, Helium, stow, and a C compiler:
 
 ```sh
 sudo rpm-ostree override remove firefox firefox-langpacks \
@@ -31,15 +31,16 @@ sudo rpm-ostree override remove firefox firefox-langpacks \
   --install ghostty \
   --install helium-bin \
   --install stow \
-  --install gcc \
-  --install make
+  --install gcc
 ```
+
+`gcc` is required because Neovim compiles Tree-sitter parsers on demand. `make` is not needed by this config.
 
 If your rpm-ostree rejects the combined form, run the two operations separately and reboot after both:
 
 ```sh
 sudo rpm-ostree override remove firefox firefox-langpacks
-sudo rpm-ostree install zsh neovim ghostty helium-bin stow gcc make
+sudo rpm-ostree install zsh neovim ghostty helium-bin stow gcc
 ```
 
 Then reboot:
@@ -252,7 +253,7 @@ Adjust the desktop file name if the package installed a different one.
 
 ## 13. Optional cleanup of old layers
 
-On an existing machine you can remove tools that are no longer needed. Do not remove `gcc`, `make`, `git`, or `stow`.
+On an existing machine you can remove tools that are no longer needed. Do not remove `gcc`, `git`, or `stow`.
 
 ```sh
 sudo rpm-ostree uninstall brave-browser go vala vim-enhanced
