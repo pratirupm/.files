@@ -39,10 +39,10 @@ On Fedora Silverblue, follow `../../SILVERBLUE.md`. On other systems, install th
 # Python workflow
 
 ```sh
-cd reference/todo-web
+cd ~/code/your-project
 uv sync
 uv run pytest
-uv run python -m todo_web
+uv run python -m your_package
 ```
 
 - **LSP**: `basedpyright` (types) and `ruff` (lint), both installed by Mason. basedpyright uses the project `.venv` when present; `standard` type-checking mode keeps diagnostics focused.

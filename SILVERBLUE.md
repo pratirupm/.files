@@ -249,15 +249,13 @@ nvim --headless "+qa"
 ghostty +validate-config
 ```
 
-For a real Python check, use the book's reference app:
+For a real Python check, open any project with a `pyproject.toml`:
 
 ```sh
-cd /tmp
-git clone https://github.com/pratirupm/learn-py-web.git
-cd learn-py-web/reference/todo-web
+cd ~/code/your-project
 uv sync
 uv run pytest
-nvim tests
+nvim
 ```
 
 Expected inside Neovim: basedpyright and ruff attach, `ruff` formats on save, `<leader>tr` runs the nearest pytest test, and `<leader>td` starts a debug session through `uv run --with debugpy`.
