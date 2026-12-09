@@ -23,7 +23,7 @@ Then launch Ghostty. The theme is selected with `theme = vague`.
 
 - `0xProto Nerd Font Mono` at 12pt, with programming ligatures disabled.
 - Vague background, palette, selection, cursor, and split divider.
-- 12/10 padding, balanced edges, 0.97 opacity, Ghostty-colored window chrome.
+- 12/10 padding, balanced edges, opaque background, Ghostty-colored window chrome.
 - Tabs at the top; GTK titlebar off. `gtk-single-instance = false` so direct launches keep the requested working directory.
 - zsh as the command with Ghostty shell integration.
 - Copy-on-select to the clipboard, mouse hidden while typing, block cursor, 50 MB scrollback.
@@ -55,7 +55,7 @@ Then launch Ghostty. The theme is selected with `theme = vague`.
 
 - `command = /usr/bin/zsh` assumes the system zsh from the Silverblue setup. Change it if zsh lives elsewhere.
 - `0xProto Nerd Font Mono` must be installed. It is already present on this machine.
-- `background-blur` is not set because GNOME does not expose a per-app blur interface. The 0.97 opacity is nearly opaque on purpose.
+- The window is fully opaque; `background-opacity` and `background-blur` are intentionally unset.
 - Some libadwaita apps may still show only a close button, regardless of the GNOME `button-layout` setting.
 - The stow package ships `~/.local/share/nautilus-python/extensions/ghostty.py`, Ghostty's official Nautilus extension. With `nautilus-python` installed, it adds a top-level **Open in Ghostty** item.
 - The Ghostty RPM installs the app-grid desktop entry and icons. The stow package does not override them; a portable install creates its own local desktop file manually. See `../../SILVERBLUE.md`.

@@ -17,9 +17,8 @@ gtk-tabs-location = top
 gtk-single-instance = false
 window-theme = ghostty
 
-background-opacity = 0.97
-background-opacity-cells = true
-unfocused-split-opacity = 0.85
+# Opaque window; splits are not dimmed.
+unfocused-split-opacity = 1.0
 unfocused-split-fill = #141415
 
 cursor-style = block
