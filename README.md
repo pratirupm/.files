@@ -16,6 +16,8 @@ The repo is one stow package that mirrors `$HOME`. There are no install scripts,
 │   └── starship.toml
 ├── .local/bin/
 │   └── xdg-terminal-exec
+├── .local/share/applications/
+│   └── com.mitchellh.ghostty.desktop
 ├── README.md
 ├── SILVERBLUE.md   full fresh-machine guide
 └── AGENTS.md
@@ -24,7 +26,7 @@ The repo is one stow package that mirrors `$HOME`. There are no install scripts,
 ## Quick start
 
 ```sh
-mkdir -p ~/.config ~/.local/bin
+mkdir -p ~/.config ~/.local/bin ~/.local/share/applications
 git clone https://github.com/pratirupm/.files.git ~/.files
 cd ~/.files
 

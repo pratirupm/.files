@@ -57,4 +57,5 @@ Then launch Ghostty. The theme is selected with `theme = vague`.
 - `0xProto Nerd Font Mono` must be installed. It is already present on this machine.
 - `background-blur` is not set because GNOME does not expose a per-app blur interface. The 0.97 opacity is nearly opaque on purpose.
 - Some libadwaita apps may still show only a close button, regardless of the GNOME `button-layout` setting.
-- The stow package ships `~/.local/bin/xdg-terminal-exec` with `exec ghostty -e "$@"`. Callers that pass a command to `xdg-terminal-exec` launch Ghostty. Fedora's Nautilus built-in terminal action is separate. See `../../SILVERBLUE.md`.
+- The stow package ships `~/.local/bin/xdg-terminal-exec` with `exec ghostty -e "$@"`. Callers that pass a command to `xdg-terminal-exec` launch Ghostty.
+- It also ships `~/.local/share/applications/com.mitchellh.ghostty.desktop`, so Ghostty appears in the GNOME app grid. See `../../SILVERBLUE.md`.

@@ -85,7 +85,7 @@ You only need `uv python install 3.14` if you specifically want a separate uv-ma
 ## 5. Clone and stow the configs
 
 ```sh
-mkdir -p ~/.config ~/.local/bin
+mkdir -p ~/.config ~/.local/bin ~/.local/share/applications
 git clone https://github.com/pratirupm/.files.git ~/.files
 cd ~/.files
 
@@ -102,6 +102,7 @@ Expected links:
 ~/.config/ghostty       -> .files/.config/ghostty
 ~/.config/starship.toml -> .files/.config/starship.toml
 ~/.local/bin/xdg-terminal-exec -> .files/.local/bin/xdg-terminal-exec
+~/.local/share/applications/com.mitchellh.ghostty.desktop -> .files/.local/share/applications/com.mitchellh.ghostty.desktop
 ```
 
 If a real file or directory already exists at one of those paths, move it aside first. Stow refuses to overwrite unowned files.
@@ -151,7 +152,7 @@ ghostty +list-themes | grep -i vague
 ghostty
 ```
 
-The config uses `0xProto Nerd Font Mono`; install it on a fresh machine if `ghostty +list-fonts` does not show it.
+The config uses `0xProto Nerd Font Mono`; install it on a fresh machine if `ghostty +list-fonts` does not show it. The user desktop file from the stow package makes Ghostty appear in the GNOME app grid.
 
 ## 9. Default terminal wrapper
 
