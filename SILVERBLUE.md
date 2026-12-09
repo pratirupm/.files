@@ -22,7 +22,7 @@ sudo rpm-ostree refresh-md
 
 ## 2. Remove Firefox and layer the system packages
 
-One transaction removes Firefox and installs zsh, Neovim, Ghostty, Helium, stow, the C compiler, and the CLI tools:
+One transaction removes Firefox and installs zsh, Neovim, Ghostty, Helium, stow, the C compiler, the CLI tools, and the Nautilus Python bridge:
 
 ```sh
 sudo rpm-ostree override remove firefox firefox-langpacks \
@@ -35,7 +35,8 @@ sudo rpm-ostree override remove firefox firefox-langpacks \
   --install git \
   --install fd-find \
   --install fzf \
-  --install lazygit
+  --install lazygit \
+  --install nautilus-python
 ```
 
 - `gcc` compiles Tree-sitter parsers on demand.
@@ -43,6 +44,7 @@ sudo rpm-ostree override remove firefox firefox-langpacks \
 - `fd-find` provides `fd` for Telescope.
 - `fzf` powers the zsh fzf keybindings.
 - `lazygit` powers `<leader>gg` (optional; drop it if you don’t want it).
+- `nautilus-python` loads the Open in Ghostty extension.
 - `ripgrep`, Node/npm, `curl`, `unzip`, `gzip`, and `tar` are already in the Silverblue base.
 - `make` is not needed by this config.
 - `eza` is optional and not in Fedora’s repos; install it separately if you want the `zsh-eza` aliases.
@@ -51,7 +53,7 @@ If your rpm-ostree rejects the combined form, run the two operations separately 
 
 ```sh
 sudo rpm-ostree override remove firefox firefox-langpacks
-sudo rpm-ostree install zsh neovim ghostty helium-bin stow gcc git fd-find fzf lazygit
+sudo rpm-ostree install zsh neovim ghostty helium-bin stow gcc git fd-find fzf lazygit nautilus-python
 ```
 
 Then reboot:
@@ -66,6 +68,7 @@ After reboot, verify:
 rpm-ostree status
 command -v zsh ghostty helium nvim stow gcc git fd fzf lazygit
 command -v rg node npm
+rpm -q nautilus-python
 ```
 
 ## 3. Make zsh the login shell
@@ -98,7 +101,7 @@ You only need `uv python install 3.14` if you specifically want a separate uv-ma
 ## 5. Clone and stow the configs
 
 ```sh
-mkdir -p ~/.config ~/.local/bin ~/.local/share/applications
+mkdir -p ~/.config ~/.local/share/applications ~/.local/share/nautilus-python/extensions
 git clone https://github.com/pratirupm/.files.git ~/.files
 cd ~/.files
 
@@ -114,8 +117,8 @@ Expected links:
 ~/.config/zsh           -> .files/.config/zsh
 ~/.config/ghostty       -> .files/.config/ghostty
 ~/.config/starship.toml -> .files/.config/starship.toml
-~/.local/bin/xdg-terminal-exec -> .files/.local/bin/xdg-terminal-exec
 ~/.local/share/applications/com.mitchellh.ghostty.desktop -> .files/.local/share/applications/com.mitchellh.ghostty.desktop
+~/.local/share/nautilus-python/extensions/ghostty.py -> .files/.local/share/nautilus-python/extensions/ghostty.py
 ```
 
 If a real file or directory already exists at one of those paths, move it aside first. Stow refuses to overwrite unowned files.
@@ -167,24 +170,24 @@ ghostty
 
 The config uses `0xProto Nerd Font Mono`; install it on a fresh machine if `ghostty +list-fonts` does not show it. The user desktop file from the stow package makes Ghostty appear in the GNOME app grid.
 
-## 9. Default terminal wrapper
+## 9. Nautilus: Open in Ghostty
 
-The stow package includes the one-file `xdg-terminal-exec` wrapper:
+Fedora's Nautilus hardcodes Ptyxis for its built-in terminal action. Ghostty ships a Nautilus Python extension that adds a top-level **Open in Ghostty** item. The stow package contains it:
 
-```sh
-#!/bin/bash
-exec ghostty -e "$@"
+```text
+~/.local/share/nautilus-python/extensions/ghostty.py
 ```
 
-After stowing, it is at `~/.local/bin/xdg-terminal-exec`. Test it with a command:
+It requires `nautilus-python` from step 2. After stowing, restart Nautilus:
 
 ```sh
-xdg-terminal-exec sh -c 'echo hello; sleep 2'
+ls -l ~/.local/share/nautilus-python/extensions/ghostty.py
+nautilus -q
 ```
 
-Ghostty opens and runs the command. Callers that pass a command to `xdg-terminal-exec` get Ghostty.
+Right-click a folder in Files; **Open in Ghostty** appears in the main context menu, not under Scripts. It passes `--gtk-single-instance=false`, so the requested working directory is honored even when Ghostty is already running.
 
-The wrapper expects a command argument; plain `xdg-terminal-exec` runs `ghostty -e` with nothing after `-e` and lets Ghostty report the missing command.
+The built-in **Open in Terminal** item still opens Ptyxis; Fedora hardcodes that in Nautilus. This adds a separate top-level item rather than renaming the existing one.
 
 ## 10. Remove Firefox residue
 
@@ -283,7 +286,7 @@ zsh -c 'echo $ZDOTDIR'
 zsh -i -c 'antidote list | head'
 nvim --headless "+qa"
 ghostty +validate-config
-command -v xdg-terminal-exec
+ls -l ~/.local/share/nautilus-python/extensions/ghostty.py
 ```
 
 For a real Python check, open any project with a `pyproject.toml`:
