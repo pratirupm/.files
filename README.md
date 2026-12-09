@@ -1,13 +1,14 @@
 # .files
 
-Personal Fedora Silverblue dotfiles: Python-first Neovim, zsh, and Ghostty, installed with GNU Stow.
+Personal Fedora Silverblue dotfiles: Python-first Neovim, zsh, Ghostty, and OpenCode, installed with GNU Stow.
 
-The repo is one stow package that mirrors `$HOME`. There are no install scripts, hooks, or component system.
+The repo is one stow package that mirrors `$HOME`. `install.py` is the only installer; there are no hooks or component system.
 
 ## Layout
 
 ```text
 .files/
+├── install.py      phased Silverblue setup script
 ├── .zshenv
 ├── .gitconfig
 ├── .fonts/        0xProto Nerd Fonts
@@ -15,6 +16,7 @@ The repo is one stow package that mirrors `$HOME`. There are no install scripts,
 │   ├── nvim/       NvChad v2.5, Python (ty + ruff)
 │   ├── zsh/        Antidote + Oh My Zsh, Python/uv
 │   ├── ghostty/    Vague theme, tabs and splits
+│   ├── opencode/   Playwright browser MCP, Vague theme
 │   └── starship.toml
 ├── .local/share/nautilus-python/extensions/
 │   └── ghostty.py
@@ -26,10 +28,20 @@ The repo is one stow package that mirrors `$HOME`. There are no install scripts,
 ## Quick start
 
 ```sh
-mkdir -p ~/.config ~/.local/share/nautilus-python/extensions
 git clone https://github.com/pratirupm/.files.git ~/.files
 cd ~/.files
 
+python3 install.py        # phase 1: COPRs and rpm-ostree
+systemctl reboot
+cd ~/.files && python3 install.py   # phase 2: OpenCode, stow, shell, Neovim
+```
+
+`install.py` is idempotent and stops after phase 1 so the rpm-ostree deployment can apply. Use `python3 install.py --dry-run` to inspect every command first.
+
+Manual stow:
+
+```sh
+mkdir -p ~/.config/opencode/themes ~/.local/share/nautilus-python/extensions
 stow -n -v -t ~ .   # dry run
 stow -v -t ~ .      # apply
 ```
@@ -43,6 +55,9 @@ That links:
 ~/.config/nvim          -> .files/.config/nvim
 ~/.config/zsh           -> .files/.config/zsh
 ~/.config/ghostty       -> .files/.config/ghostty
+~/.config/opencode/opencode.json -> .files/.config/opencode/opencode.json
+~/.config/opencode/cli.json      -> .files/.config/opencode/cli.json
+~/.config/opencode/themes/vague.json -> .files/.config/opencode/themes/vague.json
 ~/.config/starship.toml -> .files/.config/starship.toml
 ```
 
@@ -55,17 +70,20 @@ stow -D -v -t ~ .
 
 ## Fresh machine
 
-See [SILVERBLUE.md](SILVERBLUE.md) for Helium, Ghostty, Firefox removal, uv, Neovim, zsh, starship, stow, fonts, and window buttons.
+See [SILVERBLUE.md](SILVERBLUE.md) for Helium, Ghostty, OpenCode, Firefox removal, uv, eza, starship, gh, bun, Neovim, zsh, stow, fonts, and window buttons.
 
 ## Config docs
 
 - [Neovim](.config/nvim/README.md) — Python LSP, formatting, tests, debugging.
 - [zsh](.config/zsh/README.md) — Antidote, OMZ, Python/uv.
 - [Ghostty](.config/ghostty/README.md) — vague theme, tabs, splits, keybinds.
+- [OpenCode](.config/opencode/README.md) — Playwright browser MCP, Vague theme.
 
 ## Notes
 
-- `stow -t ~ .` treats this repo root as one package. `.stow-local-ignore` keeps `README.md`, `SILVERBLUE.md`, `AGENTS.md`, and `.github` out of `$HOME`.
+- `stow -t ~ .` treats this repo root as one package. `.stow-local-ignore` keeps `README.md`, `SILVERBLUE.md`, `AGENTS.md`, `install.py`, and `.github` out of `$HOME`.
 - Antidote writes `.zsh_plugins.zsh` inside `.config/zsh`; it is gitignored.
 - Neovim's plugin and Mason data live in `~/.local/share/nvim`, not in this repo.
+- OpenCode auth, sessions, and service data live in `~/.local/share/opencode`, not in this repo.
+- `gh`, `uv`, `eza`, `starship`, and `bun` are rpm-ostree layers. OpenCode is the only user-level CLI install (`~/.opencode/bin`).
 - The old `.files` component system and its Go/Rust/tmux configs are gone; history is still in git.

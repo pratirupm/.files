@@ -4,9 +4,9 @@ This repo is a single GNU Stow package that mirrors `$HOME`. Edit files under `.
 
 ## Rules
 
-- Do not add install scripts, hooks, or a component system. The host setup is documented in `SILVERBLUE.md`.
+- `install.py` is the only installer. Keep it stdlib-only, idempotent, and split into rpm-ostree phase 1 and post-reboot phase 2. Do not add hooks or a component system; the host setup remains documented in `SILVERBLUE.md`.
 - The package root is `.files`; `stow -t ~ .` links its non-ignored contents into `$HOME`.
-- Keep `README.md`, `SILVERBLUE.md`, `AGENTS.md`, and `.github` out of `$HOME` via `.stow-local-ignore`.
+- Keep `README.md`, `SILVERBLUE.md`, `AGENTS.md`, `install.py`, and `.github` out of `$HOME` via `.stow-local-ignore`.
 - Generated files stay out of git: `.config/zsh/.zsh_plugins.zsh` and zsh compdump files.
 - Neovim data lives in `~/.local/share/nvim`; never edit `lazy/`. `lazy-lock.json` is generated and committed.
 - zsh uses Antidote; edit `.config/zsh/.zsh_plugins.txt` for plugins, not the generated file.
@@ -34,6 +34,15 @@ This repo is a single GNU Stow package that mirrors `$HOME`. Edit files under `.
 - Tabs and splits replace tmux. Keep keybinds in the config documented in `.config/ghostty/README.md`.
 - Validate with `ghostty +validate-config` after changes.
 
+## OpenCode
+
+- Config lives in `.config/opencode/`: `opencode.json` (model, updates, MCP), `cli.json` (TUI theme), and `themes/vague.json`.
+- TUI settings belong in `cli.json`; do not put `theme` back in `opencode.json` (V2 deprecated it).
+- Playwright MCP runs `npx -y @playwright/mcp@latest --headless`; install its Chromium with `npx -y -p @playwright/mcp@latest playwright install chromium`.
+- `themes/vague.json` is a V2 port generated from upstream `vague-theme/vague-opencode`; keep the filename and theme name `vague`.
+- OpenCode auth, sessions, and service data live in `~/.local/share/opencode`; never commit them.
+- `gh`, `uv`, `eza`, `starship`, and `bun` are rpm-ostree layers. OpenCode is the only user-level CLI install (`~/.opencode/bin`).
+
 ## Host setup
 
-`SILVERBLUE.md` contains the exact rpm-ostree, uv, starship, stow, font, and window-button commands.
+`SILVERBLUE.md` contains the exact rpm-ostree, uv, eza, starship, gh, bun, OpenCode, stow, font, and window-button commands.

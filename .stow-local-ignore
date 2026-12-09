@@ -24,7 +24,10 @@ _darcs
 
 ^/SILVERBLUE\.md$
 ^/AGENTS\.md$
+^/install\.py$
 ^/\.github(/|$)
+^/\.playwright-mcp(/|$)
+^/__pycache__(/|$)
 ^/\.ssh(/|$)
 ^/\.test-.*
 \.DS_Store

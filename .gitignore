@@ -1,5 +1,7 @@
 .config/zsh/.zsh_plugins.zsh
 .config/zsh/.zcompdump*
+.playwright-mcp/
+__pycache__/
 .DS_Store
 
 # Backup-only private key; never commit it.

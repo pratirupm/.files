@@ -23,10 +23,10 @@ Start a new zsh. Antidote clones OMZ and the plugins into `~/.cache/antidote` on
 ## Dependencies
 
 - `zsh` and `git`
-- `starship` (optional; falls back to `robbyrussell`)
-- `fzf` (optional)
-- `uv` (optional; enables shell completion)
-- `eza` (optional; enables the `zsh-eza` plugin)
+- `starship` (installed by the Silverblue setup; falls back to `robbyrussell`)
+- `fzf` (installed by the Silverblue setup)
+- `uv` (installed by the Silverblue setup; enables shell completion)
+- `eza` (installed by the Silverblue setup; enables the `zsh-eza` plugin)
 
 On Fedora Silverblue, the host setup is in `../../SILVERBLUE.md`.
 

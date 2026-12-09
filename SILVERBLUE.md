@@ -1,10 +1,23 @@
 # Fedora Silverblue fresh setup
 
-A complete setup for a new Silverblue machine: Helium, Ghostty, uv, Neovim, zsh, starship, and the `.files` stow package. No GNOME Tweaks or Refine.
+A complete setup for a new Silverblue machine: Helium, Ghostty, OpenCode, uv, eza, starship, gh, bun, Neovim, zsh, and the `.files` stow package. No GNOME Tweaks or Refine.
 
 Tested against Fedora Silverblue 44. Adjust `VERSION_ID` automatically with `. /etc/os-release`.
 
-## 1. Add the Helium and Ghostty COPR repos
+For the automated path, clone the repo and run the two phases:
+
+```sh
+git clone https://github.com/pratirupm/.files.git ~/.files
+cd ~/.files
+python3 install.py --dry-run   # inspect first
+python3 install.py             # phase 1
+systemctl reboot
+cd ~/.files && python3 install.py   # phase 2
+```
+
+The manual steps below remain the reference; `install.py` follows them in order.
+
+## 1. Add the Helium, Ghostty, Starship, and Bun COPR repos
 
 `dnf copr enable` is not the right tool on an immutable system. Install the repo files directly:
 
@@ -17,12 +30,18 @@ curl -fsSL "https://copr.fedorainfracloud.org/coprs/imput/helium/repo/fedora-${V
 curl -fsSL "https://copr.fedorainfracloud.org/coprs/scottames/ghostty/repo/fedora-${VERSION_ID}/scottames-ghostty-fedora-${VERSION_ID}.repo" \
   | sudo tee /etc/yum.repos.d/_copr:copr.fedorainfracloud.org:scottames:ghostty.repo >/dev/null
 
+curl -fsSL "https://copr.fedorainfracloud.org/coprs/atim/starship/repo/fedora-${VERSION_ID}/atim-starship-fedora-${VERSION_ID}.repo" \
+  | sudo tee /etc/yum.repos.d/_copr:copr.fedorainfracloud.org:atim:starship.repo >/dev/null
+
+curl -fsSL "https://copr.fedorainfracloud.org/coprs/luqenov/bun/repo/fedora-${VERSION_ID}/luqenov-bun-fedora-${VERSION_ID}.repo" \
+  | sudo tee /etc/yum.repos.d/_copr:copr.fedorainfracloud.org:luqenov:bun.repo >/dev/null
+
 sudo rpm-ostree refresh-md
 ```
 
 ## 2. Remove Firefox and layer the system packages
 
-One transaction removes Firefox and installs zsh, Neovim, Ghostty, Helium, stow, the C compiler, the CLI tools, and the Nautilus Python bridge:
+One transaction removes Firefox and installs zsh, Neovim, Ghostty, Helium, stow, the C compiler, the CLI tools, the GitHub CLI, and the Nautilus Python bridge:
 
 ```sh
 sudo rpm-ostree override remove firefox firefox-langpacks \
@@ -36,7 +55,12 @@ sudo rpm-ostree override remove firefox firefox-langpacks \
   --install fd-find \
   --install fzf \
   --install lazygit \
-  --install nautilus-python
+  --install nautilus-python \
+  --install gh \
+  --install uv \
+  --install eza \
+  --install starship \
+  --install bun
 ```
 
 - `gcc` compiles Tree-sitter parsers on demand.
@@ -45,15 +69,20 @@ sudo rpm-ostree override remove firefox firefox-langpacks \
 - `fzf` powers the zsh fzf keybindings.
 - `lazygit` powers `<leader>gg` (optional; drop it if you don’t want it).
 - `nautilus-python` loads the Open in Ghostty extension.
-- `ripgrep`, Node/npm, `curl`, `unzip`, `gzip`, and `tar` are already in the Silverblue base.
+- `gh` is the GitHub CLI; OpenCode and the dotfiles workflow can use it for authentication, issues, and pull requests.
+- `uv` is the Python package and project manager. Fedora’s package may lag upstream; update it with rpm-ostree rather than `uv self update`.
+- `eza` provides the `zsh-eza` aliases and is now in Fedora’s repos.
+- `starship` is the prompt used by `.zshrc`; it comes from the `atim/starship` COPR linked by the Starship project.
+- `bun` is the JavaScript runtime and package manager; it comes from the `luqenov/bun` COPR because Fedora does not package it.
+- `ripgrep`, Node/npm, `curl`, `unzip`, `gzip`, and `tar` are already in the Silverblue base. The installed package names are `ripgrep`, `nodejs22`, and `nodejs22-npm`.
 - `make` is not needed by this config.
-- `eza` is optional and not in Fedora’s repos; install it separately if you want the `zsh-eza` aliases.
+- The Starship and Bun COPRs can lag upstream. If you need a newer release than the COPR provides, use the upstream installer instead, but then that tool is no longer managed by rpm-ostree.
 
 If your rpm-ostree rejects the combined form, run the two operations separately and reboot after both:
 
 ```sh
 sudo rpm-ostree override remove firefox firefox-langpacks
-sudo rpm-ostree install zsh neovim ghostty helium-bin stow gcc git fd-find fzf lazygit nautilus-python
+sudo rpm-ostree install zsh neovim ghostty helium-bin stow gcc git fd-find fzf lazygit nautilus-python gh uv eza starship bun
 ```
 
 Then reboot:
@@ -66,9 +95,9 @@ After reboot, verify:
 
 ```sh
 rpm-ostree status
-command -v zsh ghostty helium nvim stow gcc git fd fzf lazygit
+command -v zsh ghostty helium nvim stow gcc git fd fzf lazygit gh uv eza starship bun
 command -v rg node npm
-rpm -q nautilus-python
+rpm -q nautilus-python ripgrep nodejs22 nodejs22-npm
 ```
 
 ## 3. Make zsh the login shell
@@ -80,28 +109,57 @@ chsh -s /usr/bin/zsh
 
 Log out and back in. `echo $SHELL` should show `/usr/bin/zsh`.
 
-## 4. Install uv and starship
+## 4. Install OpenCode and verify the command-line tools
 
-Both install into `~/.local/bin`:
-
-```sh
-curl -LsSf https://astral.sh/uv/install.sh | sh
-curl -sS https://starship.rs/install.sh | sh -s -- -y -b "$HOME/.local/bin"
-export PATH="$HOME/.local/bin:$PATH"
-```
-
-Silverblue already ships Python 3.14, so `uv` uses the system interpreter. Confirm with:
+`gh`, `uv`, `eza`, `starship`, and `bun` are already layered by step 2. Node 22, npm, and ripgrep come from the base image. Verify them:
 
 ```sh
+uv --version
+eza --version
+starship --version
+gh --version
+bun --version
+node --version
+npm --version
+rg --version
 python3 --version
 ```
 
-You only need `uv python install 3.14` if you specifically want a separate uv-managed copy.
+If this machine will push to GitHub, authenticate the CLI once:
+
+```sh
+gh auth login
+```
+
+OpenCode is the one tool not layered: upstream publishes a self-contained binary and no supported Fedora RPM. Install it with the official V2 installer:
+
+```sh
+curl -fsSL https://opencode.ai/v2/install | bash -s -- --no-modify-path
+export PATH="$HOME/.opencode/bin:$PATH"
+opencode --version
+```
+
+`--no-modify-path` keeps the installer from editing shell files. `.zshenv` puts `~/.opencode/bin` on `PATH` after the dotfiles are stowed; the export is only for the current shell before step 5.
+
+Install the Chromium build used by the Playwright MCP server now:
+
+```sh
+npx -y -p @playwright/mcp@latest playwright install chromium
+```
+
+The command uses the Playwright version bundled with `@playwright/mcp`, so the Chromium revision matches. Browsers are cached in `~/.cache/ms-playwright`.
+
+Notes:
+
+- `uv`, `eza`, `starship`, `gh`, and `bun` update with `rpm-ostree upgrade`; do not run their self-updaters or install a second copy under `~/.local/bin` or `~/.bun`.
+- OpenCode updates itself because `opencode.json` sets `"update": "auto"`.
+- `rg` is the base `ripgrep` package. If `command -v rg` points into mise or another shim, remove that shim so `/usr/bin/rg` wins.
+- `python3` is Silverblue’s system Python 3.14; `uv` uses it.
 
 ## 5. Clone and stow the configs
 
 ```sh
-mkdir -p ~/.config ~/.local/share/nautilus-python/extensions
+mkdir -p ~/.config/opencode/themes ~/.local/share/nautilus-python/extensions
 git clone https://github.com/pratirupm/.files.git ~/.files
 cd ~/.files
 
@@ -118,11 +176,30 @@ Expected links:
 ~/.config/nvim          -> .files/.config/nvim
 ~/.config/zsh           -> .files/.config/zsh
 ~/.config/ghostty       -> .files/.config/ghostty
+~/.config/opencode/opencode.json -> .files/.config/opencode/opencode.json
+~/.config/opencode/cli.json      -> .files/.config/opencode/cli.json
+~/.config/opencode/themes/vague.json -> .files/.config/opencode/themes/vague.json
 ~/.config/starship.toml -> .files/.config/starship.toml
 ~/.local/share/nautilus-python/extensions/ghostty.py -> .files/.local/share/nautilus-python/extensions/ghostty.py
 ```
 
 If a real file or directory already exists at one of those paths, move it aside first. Stow refuses to overwrite unowned files.
+
+### OpenCode first run
+
+Open a new shell so `.zshenv` picks up `~/.opencode/bin`, then launch OpenCode and run `/connect` to add a provider:
+
+```sh
+opencode
+```
+
+`/themes` should show `vague` selected. Quit and verify the Playwright MCP connection:
+
+```sh
+opencode mcp list
+```
+
+Expected output includes `✓ playwright connected`. Authentication, sessions, and the background service stay in `~/.local/share/opencode`.
 
 ### Restore the SSH key
 
@@ -289,22 +366,35 @@ On an existing machine you can remove tools that are no longer needed. Do not re
 
 ```sh
 sudo rpm-ostree uninstall brave-browser go vala vim-enhanced
+rm -f ~/.local/bin/gh ~/.local/bin/uv ~/.local/bin/starship
 systemctl reboot
 ```
 
-Only do this if you no longer need those packages.
+Only do this if you no longer need those packages. `~/.local/bin` comes before `/usr/bin` in `.zshenv`, so an old `gh`, `uv`, or `starship` installer copy would shadow the rpm-ostree package. Remove those copies after layering the RPMs. The old mise and `~/.bun` trees are not used by this config; delete them if you no longer need them.
+
+The automated equivalent is `python3 install.py --cleanup` for the user-level copies. The layered-package removal remains manual because it creates another rpm-ostree deployment.
 
 ## 14. Final validation
 
 ```sh
 ls -l ~/.config/nvim ~/.config/zsh ~/.config/ghostty ~/.zshenv ~/.config/starship.toml
+ls -l ~/.config/opencode/opencode.json ~/.config/opencode/cli.json ~/.config/opencode/themes/vague.json
 stow -n -v -t ~ .
 zsh -c 'echo $ZDOTDIR'
 zsh -i -c 'antidote list | head'
 nvim --headless "+qa"
 ghostty +validate-config
 ls -l ~/.local/share/nautilus-python/extensions/ghostty.py
+uv --version
+eza --version
+starship --version
+gh --version
+bun --version
+opencode --version
+opencode mcp list
 ```
+
+`opencode mcp list` should show `✓ playwright connected`; `/themes` inside OpenCode should show `vague` selected.
 
 For a real Python check, open any project with a `pyproject.toml`:
 
@@ -323,4 +413,6 @@ Expected inside Neovim: ty and ruff attach, `ruff` formats on save, `<leader>tr`
 - `.stow-local-ignore` keeps the root docs and `.github` out of `$HOME`.
 - Antidote writes `.zsh_plugins.zsh` inside `.config/zsh`; it is gitignored.
 - Neovim's plugin and Mason data live in `~/.local/share/nvim`, not in the repo.
+- OpenCode auth, sessions, and service data live in `~/.local/share/opencode`, not in the repo.
+- `gh`, `uv`, `eza`, `starship`, and `bun` are rpm-ostree layers. OpenCode is the only user-level CLI install (`~/.opencode/bin`).
 - The old component system, tmux config, Go/Rust tooling, and mise setup are not part of this repo.
