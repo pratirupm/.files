@@ -13,7 +13,10 @@ The repo is one stow package that mirrors `$HOME`. There are no install scripts,
 │   ├── nvim/       NvChad v2.5, Python (basedpyright + ruff)
 │   ├── zsh/        Antidote + Oh My Zsh, Python/uv
 │   ├── ghostty/    Vague theme, tabs and splits
-│   └── starship.toml
+│   ├── starship.toml
+│   └── xdg-terminals.list
+├── .local/share/applications/
+│   └── com.mitchellh.ghostty.desktop
 ├── README.md
 ├── SILVERBLUE.md   full fresh-machine guide
 └── AGENTS.md
@@ -22,7 +25,7 @@ The repo is one stow package that mirrors `$HOME`. There are no install scripts,
 ## Quick start
 
 ```sh
-mkdir -p ~/.config ~/.local/share/nautilus-python/extensions
+mkdir -p ~/.config ~/.local/share/applications
 git clone https://github.com/pratirupm/.files.git ~/.files
 cd ~/.files
 

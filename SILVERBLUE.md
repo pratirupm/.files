@@ -22,7 +22,7 @@ sudo rpm-ostree refresh-md
 
 ## 2. Remove Firefox and layer the system packages
 
-One transaction removes Firefox and installs zsh, Neovim, Ghostty, Helium, stow, the build tools, and the Nautilus Python bridge:
+One transaction removes Firefox and installs zsh, Neovim, Ghostty, Helium, stow, the build tools, and `xdg-terminal-exec`:
 
 ```sh
 sudo rpm-ostree override remove firefox firefox-langpacks \
@@ -31,7 +31,7 @@ sudo rpm-ostree override remove firefox firefox-langpacks \
   --install ghostty \
   --install helium-bin \
   --install stow \
-  --install nautilus-python \
+  --install xdg-terminal-exec \
   --install gcc \
   --install make
 ```
@@ -40,10 +40,10 @@ If your rpm-ostree rejects the combined form, run the two operations separately 
 
 ```sh
 sudo rpm-ostree override remove firefox firefox-langpacks
-sudo rpm-ostree install zsh neovim ghostty helium-bin stow nautilus-python gcc make
+sudo rpm-ostree install zsh neovim ghostty helium-bin stow xdg-terminal-exec gcc make
 ```
 
-If you do not want the Nautilus action, drop `nautilus-python` and skip section 9.
+If you do not want the default-terminal integration, drop `xdg-terminal-exec` and skip section 9.
 
 Then reboot:
 
@@ -55,8 +55,7 @@ After reboot, verify:
 
 ```sh
 rpm-ostree status
-command -v zsh ghostty helium nvim stow
-rpm -q nautilus-python
+command -v zsh ghostty helium nvim stow xdg-terminal-exec
 ```
 
 ## 3. Make zsh the login shell
@@ -89,7 +88,7 @@ You only need `uv python install 3.14` if you specifically want a separate uv-ma
 ## 5. Clone and stow the configs
 
 ```sh
-mkdir -p ~/.config ~/.local/share/nautilus-python/extensions
+mkdir -p ~/.config ~/.local/share/applications
 git clone https://github.com/pratirupm/.files.git ~/.files
 cd ~/.files
 
@@ -105,6 +104,8 @@ Expected links:
 ~/.config/zsh           -> .files/.config/zsh
 ~/.config/ghostty       -> .files/.config/ghostty
 ~/.config/starship.toml -> .files/.config/starship.toml
+~/.config/xdg-terminals.list -> .files/.config/xdg-terminals.list
+~/.local/share/applications/com.mitchellh.ghostty.desktop -> .files/.local/share/applications/com.mitchellh.ghostty.desktop
 ```
 
 If a real file or directory already exists at one of those paths, move it aside first. Stow refuses to overwrite unowned files.
@@ -156,31 +157,23 @@ ghostty
 
 The config uses `0xProto Nerd Font Mono`; install it on a fresh machine if `ghostty +list-fonts` does not show it.
 
-## 9. Nautilus: Open in Ghostty
+## 9. Default terminal: Ghostty
 
-Fedora's Nautilus hardcodes Ptyxis for its built-in terminal action. Ghostty ships a small Nautilus Python extension that adds a top-level **Open in Ghostty** item. The stow package already contains it:
+The repo selects Ghostty through `xdg-terminal-exec`:
 
-```text
-~/.local/share/nautilus-python/extensions/ghostty.py
-```
+- `~/.config/xdg-terminals.list` lists `com.mitchellh.ghostty.desktop`.
+- `~/.local/share/applications/com.mitchellh.ghostty.desktop` is the stock Ghostty entry without `--gtk-single-instance=true` and with D-Bus activation disabled, so `--working-directory` is honored.
 
-It requires `nautilus-python` from step 2. After stowing, check it and restart Nautilus:
-
-```sh
-ls -l ~/.local/share/nautilus-python/extensions/ghostty.py
-nautilus -q
-```
-
-Right-click a folder in Files; **Open in Ghostty** appears in the main context menu, not under Scripts. It passes `--gtk-single-instance=false`, so the folder is honored even when Ghostty is already running.
-
-The only system-level piece is the `nautilus-python` rpm-ostree layer. The built-in **Open in Terminal** item still opens Ptyxis; Fedora hardcodes that in Nautilus, so this adds a separate top-level item rather than renaming the existing one.
-
-To remove it, delete the file (or unstow) and restart Nautilus:
+`xdg-terminal-exec` comes from step 2. After stowing, test it directly:
 
 ```sh
-rm ~/.local/share/nautilus-python/extensions/ghostty.py
-nautilus -q
+xdg-terminal-exec --print-cmd --dir=/tmp
+xdg-terminal-exec --dir=/tmp
 ```
+
+The first command prints the Ghostty invocation with `--working-directory=/tmp`; the second opens Ghostty in `/tmp`.
+
+This controls apps and launchers that follow `xdg-terminal-exec`. Fedora's Nautilus built-in terminal action is patched separately to Ptyxis, so the Files item is not controlled by this file.
 
 ## 10. Remove Firefox residue
 
@@ -279,7 +272,7 @@ zsh -c 'echo $ZDOTDIR'
 zsh -i -c 'antidote list | head'
 nvim --headless "+qa"
 ghostty +validate-config
-ls -l ~/.local/share/nautilus-python/extensions/ghostty.py
+xdg-terminal-exec --print-cmd --dir=/tmp
 ```
 
 For a real Python check, open any project with a `pyproject.toml`:
