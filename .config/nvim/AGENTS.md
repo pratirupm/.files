@@ -33,7 +33,7 @@ Personal NvChad v2.5 config for Python/Lua editing. Edit this repo, never `~/.lo
 
 ## Prerequisites
 
-A fresh machine needs Neovim 0.12+, uv, a Python toolchain (uv can install 3.14), a C compiler, `git`/`curl`/`unzip`/`gzip`/`tar`, Node/npm (Mason HTML/CSS servers), `ripgrep`/`fd`, and `stylua` for checks; `lazygit` is optional. The host config is in `../../SILVERBLUE.md`.
+A fresh machine needs Neovim 0.12+, uv, Python 3.14 (Silverblue already includes it), a C compiler, `git`/`curl`/`unzip`/`gzip`/`tar`, Node/npm (Mason HTML/CSS servers), `ripgrep`/`fd`, and `stylua` for checks; `lazygit` is optional. The host config is in `../../SILVERBLUE.md`.
 
 ## Commands
 

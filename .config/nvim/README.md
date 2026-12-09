@@ -26,7 +26,7 @@ Then launch Neovim normally and let Mason finish, or run `:MasonToolsInstallSync
 Mason cannot install Python, uv, Neovim, a C compiler, or Node.js/npm. Install these first:
 
 - Neovim 0.12 or newer
-- `uv` (the Python toolchain comes from uv; `uv python install 3.14` if needed)
+- `uv` (Fedora Silverblue already includes Python 3.14; uv uses it)
 - A C compiler, `git`, and `curl`
 - `unzip`, `gzip`, and `tar`
 - Node.js and `npm` for the Mason HTML/CSS language servers
@@ -34,7 +34,7 @@ Mason cannot install Python, uv, Neovim, a C compiler, or Node.js/npm. Install t
 - `stylua` for Lua formatting
 - `lazygit` (optional, for `<leader>gg`)
 
-On Fedora Silverblue, follow `../../SILVERBLUE.md`. On other systems, install the equivalent packages, then run `uv python install 3.14` if `python3 --version` is older.
+On Fedora Silverblue, follow `../../SILVERBLUE.md`. On other systems, install the equivalent packages and make sure `python3 --version` is 3.14 or newer.
 
 # Python workflow
 

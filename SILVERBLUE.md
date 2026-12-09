@@ -72,11 +72,13 @@ curl -sS https://starship.rs/install.sh | sh -s -- -y -b "$HOME/.local/bin"
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
-Then install the Python version used by `learn-py-web`:
+Silverblue already ships Python 3.14, so `uv` uses the system interpreter. Confirm with:
 
 ```sh
-uv python install 3.14
+python3 --version
 ```
+
+You only need `uv python install 3.14` if you specifically want a separate uv-managed copy.
 
 ## 5. Clone and stow the configs
 
