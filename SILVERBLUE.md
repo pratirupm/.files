@@ -33,18 +33,17 @@ sudo rpm-ostree override remove firefox firefox-langpacks \
   --install stow \
   --install nautilus-python \
   --install gcc \
-  --install make \
-  --install gettext
+  --install make
 ```
 
 If your rpm-ostree rejects the combined form, run the two operations separately and reboot after both:
 
 ```sh
 sudo rpm-ostree override remove firefox firefox-langpacks
-sudo rpm-ostree install zsh neovim ghostty helium-bin stow nautilus-python gcc make gettext
+sudo rpm-ostree install zsh neovim ghostty helium-bin stow nautilus-python gcc make
 ```
 
-If you do not want the Nautilus action, drop `nautilus-python` and `gettext` and skip section 9.
+If you do not want the Nautilus action, drop `nautilus-python` and skip section 9.
 
 Then reboot:
 
@@ -90,7 +89,7 @@ You only need `uv python install 3.14` if you specifically want a separate uv-ma
 ## 5. Clone and stow the configs
 
 ```sh
-mkdir -p ~/.config ~/.local/share/nautilus/scripts
+mkdir -p ~/.config ~/.local/share/nautilus-python/extensions
 git clone https://github.com/pratirupm/.files.git ~/.files
 cd ~/.files
 
@@ -159,56 +158,27 @@ The config uses `0xProto Nerd Font Mono`; install it on a fresh machine if `ghos
 
 ## 9. Nautilus: Open in Ghostty
 
-Fedora's Nautilus is patched to open **Ptyxis** from its built-in terminal action, so `xdg-terminal-exec` and the default-terminal gsettings do not change it. Add Ghostty as a context-menu action with `nautilus-open-any-terminal`.
-
-`nautilus-python`, `make`, and `gettext` come from step 2. Build and install the extension as your user — **do not use sudo**:
-
-```sh
-git clone --depth=1 https://github.com/Stunkymonkey/nautilus-open-any-terminal.git \
-  ~/.local/src/nautilus-open-any-terminal
-cd ~/.local/src/nautilus-open-any-terminal
-make install-nautilus schema
-gsettings set com.github.stunkymonkey.nautilus-open-any-terminal terminal ghostty
-nautilus -q
-```
-
-As a normal user this writes only under `~/.local/share`:
-
-- `nautilus-python/extensions/nautilus_open_any_terminal.py`
-- `glib-2.0/schemas/com.github.stunkymonkey.nautilus-open-any-terminal.gschema.xml`
-- `glib-2.0/schemas/gschemas.compiled`
-- `locale/*/LC_MESSAGES/nautilus-open-any-terminal.mo`
-
-The only system-level piece is the `nautilus-python` rpm-ostree layer. Reopen Files and right-click a folder; **Open in Ghostty** should appear. Ghostty is set to `gtk-single-instance = false` so the requested working directory is honored.
-
-To remove it completely:
-
-```sh
-dconf reset -f /com/github/stunkymonkey/nautilus-open-any-terminal/
-cd ~/.local/src/nautilus-open-any-terminal
-make uninstall-nautilus
-glib-compile-schemas ~/.local/share/glib-2.0/schemas
-cd ~
-rm -rf ~/.local/src/nautilus-open-any-terminal
-nautilus -q
-```
-
-`make uninstall-nautilus` removes the extension, schema XML, and locale files. The `gschemas.compiled` cache remains, so recompile the user schema directory after removing the XML.
-
-### No-layering alternative: Nautilus script
-
-The stow package also includes a single script:
+Fedora's Nautilus hardcodes Ptyxis for its built-in terminal action. Ghostty ships a small Nautilus Python extension that adds a top-level **Open in Ghostty** item. The stow package already contains it:
 
 ```text
-~/.local/share/nautilus/scripts/Open in Ghostty
+~/.local/share/nautilus-python/extensions/ghostty.py
 ```
 
-It appears under right-click → **Scripts** after stowing. It needs no `nautilus-python`, no schema, and no reboot. It opens the selected folder (or the current folder) in Ghostty, reusing a running instance with `+new-window`. If you use this instead, skip the extension above and remove `nautilus-python`/`gettext` from step 2 if you already ran it.
-
-To remove it, delete the file from the repo and restow, or remove the symlink directly:
+It requires `nautilus-python` from step 2. After stowing, check it and restart Nautilus:
 
 ```sh
-rm "$HOME/.local/share/nautilus/scripts/Open in Ghostty"
+ls -l ~/.local/share/nautilus-python/extensions/ghostty.py
+nautilus -q
+```
+
+Right-click a folder in Files; **Open in Ghostty** appears in the main context menu, not under Scripts. It passes `--gtk-single-instance=false`, so the folder is honored even when Ghostty is already running.
+
+The only system-level piece is the `nautilus-python` rpm-ostree layer. The built-in **Open in Terminal** item still opens Ptyxis; Fedora hardcodes that in Nautilus, so this adds a separate top-level item rather than renaming the existing one.
+
+To remove it, delete the file (or unstow) and restart Nautilus:
+
+```sh
+rm ~/.local/share/nautilus-python/extensions/ghostty.py
 nautilus -q
 ```
 
@@ -309,7 +279,7 @@ zsh -c 'echo $ZDOTDIR'
 zsh -i -c 'antidote list | head'
 nvim --headless "+qa"
 ghostty +validate-config
-gsettings get com.github.stunkymonkey.nautilus-open-any-terminal terminal
+ls -l ~/.local/share/nautilus-python/extensions/ghostty.py
 ```
 
 For a real Python check, open any project with a `pyproject.toml`:

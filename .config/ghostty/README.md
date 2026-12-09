@@ -57,4 +57,4 @@ Then launch Ghostty. The theme is selected with `theme = vague`.
 - `0xProto Nerd Font Mono` must be installed. It is already present on this machine.
 - `background-blur` is not set because GNOME does not expose a per-app blur interface. The 0.97 opacity is nearly opaque on purpose.
 - Some libadwaita apps may still show only a close button, regardless of the GNOME `button-layout` setting.
-- Fedora's Nautilus is patched to open **Ptyxis** from its built-in terminal action. The stow package includes a Nautilus script at `.local/share/nautilus/scripts/Open in Ghostty` that appears under right-click → Scripts and needs no extra packages. For a top-level menu item, use `nautilus-open-any-terminal`; both paths are in `../../SILVERBLUE.md`.
+- Fedora's Nautilus is patched to open **Ptyxis** from its built-in terminal action. The stow package includes Ghostty's official Nautilus extension at `.local/share/nautilus-python/extensions/ghostty.py`; it needs the `nautilus-python` package and adds a top-level **Open in Ghostty** item. See `../../SILVERBLUE.md`.
