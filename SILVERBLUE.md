@@ -22,7 +22,7 @@ sudo rpm-ostree refresh-md
 
 ## 2. Remove Firefox and layer the system packages
 
-One transaction removes Firefox and installs zsh, Neovim, Ghostty, Helium, and stow:
+One transaction removes Firefox and installs zsh, Neovim, Ghostty, Helium, stow, the build tools, and the Nautilus Python bridge:
 
 ```sh
 sudo rpm-ostree override remove firefox firefox-langpacks \
@@ -30,15 +30,21 @@ sudo rpm-ostree override remove firefox firefox-langpacks \
   --install neovim \
   --install ghostty \
   --install helium-bin \
-  --install stow
+  --install stow \
+  --install nautilus-python \
+  --install gcc \
+  --install make \
+  --install gettext
 ```
 
 If your rpm-ostree rejects the combined form, run the two operations separately and reboot after both:
 
 ```sh
 sudo rpm-ostree override remove firefox firefox-langpacks
-sudo rpm-ostree install zsh neovim ghostty helium-bin stow
+sudo rpm-ostree install zsh neovim ghostty helium-bin stow nautilus-python gcc make gettext
 ```
+
+If you do not want the Nautilus action, drop `nautilus-python` and `gettext` and skip section 9.
 
 Then reboot:
 
@@ -51,6 +57,7 @@ After reboot, verify:
 ```sh
 rpm-ostree status
 command -v zsh ghostty helium nvim stow
+rpm -q nautilus-python
 ```
 
 ## 3. Make zsh the login shell
@@ -150,7 +157,32 @@ ghostty
 
 The config uses `0xProto Nerd Font Mono`; install it on a fresh machine if `ghostty +list-fonts` does not show it.
 
-## 9. Remove Firefox residue
+## 9. Nautilus: Open in Ghostty
+
+Fedora's Nautilus is patched to open **Ptyxis** from its built-in terminal action, so `xdg-terminal-exec` and the default-terminal gsettings do not change it. Add Ghostty as a context-menu action with `nautilus-open-any-terminal`.
+
+`nautilus-python`, `make`, and `gettext` come from step 2. Build and install the extension as your user:
+
+```sh
+git clone --depth=1 https://github.com/Stunkymonkey/nautilus-open-any-terminal.git \
+  ~/.local/src/nautilus-open-any-terminal
+cd ~/.local/src/nautilus-open-any-terminal
+make install-nautilus schema
+gsettings set com.github.stunkymonkey.nautilus-open-any-terminal terminal ghostty
+nautilus -q
+```
+
+Reopen Files and right-click a folder. **Open in Ghostty** should appear. Ghostty is set to `gtk-single-instance = false` so the requested working directory is honored.
+
+To remove the action later:
+
+```sh
+cd ~/.local/src/nautilus-open-any-terminal
+make uninstall-nautilus
+nautilus -q
+```
+
+## 10. Remove Firefox residue
 
 The rpm-ostree override removes the packages. Delete the user data too:
 
@@ -165,7 +197,7 @@ flatpak uninstall --delete-data org.mozilla.firefox 2>/dev/null || true
 flatpak uninstall --unused
 ```
 
-## 10. GNOME fonts and window buttons
+## 11. GNOME fonts and window buttons
 
 Everything here is `gsettings`; no Tweaks or Refine.
 
@@ -216,7 +248,7 @@ Notes:
 - Some libadwaita apps show only a close button in their header bar even with `button-layout` set.
 - The terminal font is set in Ghostty's config; Ptyxis already uses 0xProto on this machine.
 
-## 11. Make Helium the default browser
+## 12. Make Helium the default browser
 
 Use **Settings → Default Applications → Web**, or:
 
@@ -227,7 +259,7 @@ xdg-settings set default-web-browser helium.desktop
 
 Adjust the desktop file name if the package installed a different one.
 
-## 12. Optional cleanup of old layers
+## 13. Optional cleanup of old layers
 
 On an existing machine you can remove tools that are no longer needed. Do not remove `gcc`, `make`, `git`, or `stow`.
 
@@ -238,7 +270,7 @@ systemctl reboot
 
 Only do this if you no longer need those packages.
 
-## 13. Final validation
+## 14. Final validation
 
 ```sh
 ls -l ~/.config/nvim ~/.config/zsh ~/.config/ghostty ~/.zshenv ~/.config/starship.toml
@@ -247,6 +279,7 @@ zsh -c 'echo $ZDOTDIR'
 zsh -i -c 'antidote list | head'
 nvim --headless "+qa"
 ghostty +validate-config
+gsettings get com.github.stunkymonkey.nautilus-open-any-terminal terminal
 ```
 
 For a real Python check, open any project with a `pyproject.toml`:

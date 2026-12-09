@@ -12,7 +12,9 @@ window-padding-color = background
 window-decoration = auto
 gtk-titlebar = false
 gtk-tabs-location = top
-gtk-single-instance = true
+# Nautilus / file-manager launches pass --working-directory. A new process is
+# required for that argument to be honored.
+gtk-single-instance = false
 window-theme = ghostty
 
 background-opacity = 0.97

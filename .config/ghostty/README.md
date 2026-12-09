@@ -24,7 +24,7 @@ Then launch Ghostty. The theme is selected with `theme = vague`.
 - `0xProto Nerd Font Mono` at 12pt, with programming ligatures disabled.
 - Vague background, palette, selection, cursor, and split divider.
 - 12/10 padding, balanced edges, 0.97 opacity, Ghostty-colored window chrome.
-- Tabs at the top; GTK titlebar off; single-instance mode.
+- Tabs at the top; GTK titlebar off. `gtk-single-instance = false` so file-manager “Open in Ghostty” launches keep the requested working directory.
 - zsh as the command with Ghostty shell integration.
 - Copy-on-select to the clipboard, mouse hidden while typing, block cursor, 50 MB scrollback.
 - Desktop notification for commands running longer than 10 seconds.
@@ -57,3 +57,4 @@ Then launch Ghostty. The theme is selected with `theme = vague`.
 - `0xProto Nerd Font Mono` must be installed. It is already present on this machine.
 - `background-blur` is not set because GNOME does not expose a per-app blur interface. The 0.97 opacity is nearly opaque on purpose.
 - Some libadwaita apps may still show only a close button, regardless of the GNOME `button-layout` setting.
+- Fedora's Nautilus is patched to open **Ptyxis** from its built-in terminal action. To add **Open in Ghostty**, use `nautilus-open-any-terminal`; the install steps are in `../../SILVERBLUE.md`. The extension launches `ghostty --working-directory=...`, which is why `gtk-single-instance` is `false`.
