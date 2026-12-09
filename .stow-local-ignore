@@ -25,5 +25,6 @@ _darcs
 ^/SILVERBLUE\.md$
 ^/AGENTS\.md$
 ^/\.github(/|$)
+^/\.ssh(/|$)
 ^/\.test-.*
 \.DS_Store

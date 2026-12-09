@@ -1,0 +1,11 @@
+[credential "https://github.com"]
+	helper = 
+	helper = !/var/home/pm/.local/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !/var/home/pm/.local/bin/gh auth git-credential
+[init]
+	defaultBranch = main
+[user]
+	email = 45709214+pratirupm@users.noreply.github.com
+	name = Pratirup

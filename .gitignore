@@ -1,3 +1,6 @@
 .config/zsh/.zsh_plugins.zsh
 .config/zsh/.zcompdump*
 .DS_Store
+
+# Backup-only private key; never commit it.
+.ssh/

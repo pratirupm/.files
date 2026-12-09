@@ -9,6 +9,8 @@ The repo is one stow package that mirrors `$HOME`. There are no install scripts,
 ```text
 .files/
 ├── .zshenv
+├── .gitconfig
+├── .fonts/        0xProto Nerd Fonts
 ├── .config/
 │   ├── nvim/       NvChad v2.5, Python (ty + ruff)
 │   ├── zsh/        Antidote + Oh My Zsh, Python/uv
@@ -36,6 +38,8 @@ That links:
 
 ```text
 ~/.zshenv               -> .files/.zshenv
+~/.gitconfig            -> .files/.gitconfig
+~/.fonts                -> .files/.fonts
 ~/.config/nvim          -> .files/.config/nvim
 ~/.config/zsh           -> .files/.config/zsh
 ~/.config/ghostty       -> .files/.config/ghostty

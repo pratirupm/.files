@@ -113,6 +113,8 @@ Expected links:
 
 ```text
 ~/.zshenv               -> .files/.zshenv
+~/.gitconfig            -> .files/.gitconfig
+~/.fonts                -> .files/.fonts
 ~/.config/nvim          -> .files/.config/nvim
 ~/.config/zsh           -> .files/.config/zsh
 ~/.config/ghostty       -> .files/.config/ghostty
@@ -121,6 +123,22 @@ Expected links:
 ```
 
 If a real file or directory already exists at one of those paths, move it aside first. Stow refuses to overwrite unowned files.
+
+### Restore the SSH key
+
+The private key is not tracked in git. It is backed up on the Ventoy drive at `.files/.ssh` (adjust the mount path if needed):
+
+```sh
+mkdir -p ~/.ssh
+cp -a /run/media/pm/Ventoy/.files/.ssh/. ~/.ssh/
+chmod 700 ~/.ssh
+chmod 600 ~/.ssh/id_ed25519
+```
+
+Two things to know:
+
+- The drive is exFAT, which cannot store Unix permissions: every file on it reads as `rwxr-xr-x`. SSH refuses a private key with loose permissions, so the two `chmod` commands are mandatory after restoring.
+- The key sits unencrypted on the USB drive; anyone who finds the drive can read it. Add a passphrase with `ssh-keygen -p -f ~/.ssh/id_ed25519`, or keep the key in an encrypted container instead.
 
 ## 6. Install Antidote and load zsh
 
@@ -167,7 +185,7 @@ ghostty +list-themes | grep -i vague
 ghostty
 ```
 
-The config uses `0xProto Nerd Font Mono`; install it on a fresh machine if `ghostty +list-fonts` does not show it. The Ghostty RPM installs the app-grid desktop entry and icons, so no user desktop override is needed.
+The config uses `0xProto Nerd Font Mono`; the repo ships the fonts and stow links them to `~/.fonts`. Confirm with `ghostty +list-fonts`. The Ghostty RPM installs the app-grid desktop entry and icons, so no user desktop override is needed.
 
 ## 9. Nautilus: Open in Ghostty
 
