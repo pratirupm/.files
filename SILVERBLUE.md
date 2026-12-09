@@ -90,7 +90,7 @@ You only need `uv python install 3.14` if you specifically want a separate uv-ma
 ## 5. Clone and stow the configs
 
 ```sh
-mkdir -p ~/.config
+mkdir -p ~/.config ~/.local/share/nautilus/scripts
 git clone https://github.com/pratirupm/.files.git ~/.files
 cd ~/.files
 
@@ -194,6 +194,23 @@ nautilus -q
 ```
 
 `make uninstall-nautilus` removes the extension, schema XML, and locale files. The `gschemas.compiled` cache remains, so recompile the user schema directory after removing the XML.
+
+### No-layering alternative: Nautilus script
+
+The stow package also includes a single script:
+
+```text
+~/.local/share/nautilus/scripts/Open in Ghostty
+```
+
+It appears under right-click → **Scripts** after stowing. It needs no `nautilus-python`, no schema, and no reboot. It opens the selected folder (or the current folder) in Ghostty, reusing a running instance with `+new-window`. If you use this instead, skip the extension above and remove `nautilus-python`/`gettext` from step 2 if you already ran it.
+
+To remove it, delete the file from the repo and restow, or remove the symlink directly:
+
+```sh
+rm "$HOME/.local/share/nautilus/scripts/Open in Ghostty"
+nautilus -q
+```
 
 ## 10. Remove Firefox residue
 

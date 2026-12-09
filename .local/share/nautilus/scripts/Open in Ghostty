@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+dir="${NAUTILUS_SCRIPT_CURRENT_URI:-$PWD}"
+
+if [[ -n "${NAUTILUS_SCRIPT_SELECTED_FILE_PATHS:-}" ]]; then
+  first="$(printf '%s\n' "$NAUTILUS_SCRIPT_SELECTED_FILE_PATHS" | head -n1)"
+  if [[ -d "$first" ]]; then
+    dir="$first"
+  fi
+fi
+
+if [[ "$dir" == file://* ]]; then
+  dir="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(urllib.parse.urlparse(sys.argv[1]).path))' "$dir")"
+fi
+
+if pgrep -x ghostty >/dev/null 2>&1; then
+  exec ghostty +new-window --working-directory="$dir"
+fi
+
+exec ghostty --working-directory="$dir"

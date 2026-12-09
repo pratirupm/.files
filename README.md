@@ -22,7 +22,7 @@ The repo is one stow package that mirrors `$HOME`. There are no install scripts,
 ## Quick start
 
 ```sh
-mkdir -p ~/.config
+mkdir -p ~/.config ~/.local/share/nautilus/scripts
 git clone https://github.com/pratirupm/.files.git ~/.files
 cd ~/.files
 
