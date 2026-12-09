@@ -22,7 +22,7 @@ sudo rpm-ostree refresh-md
 
 ## 2. Remove Firefox and layer the system packages
 
-One transaction removes Firefox and installs zsh, Neovim, Ghostty, Helium, stow, the build tools, and `xdg-terminal-exec`:
+One transaction removes Firefox and installs zsh, Neovim, Ghostty, Helium, stow, and the build tools:
 
 ```sh
 sudo rpm-ostree override remove firefox firefox-langpacks \
@@ -31,7 +31,6 @@ sudo rpm-ostree override remove firefox firefox-langpacks \
   --install ghostty \
   --install helium-bin \
   --install stow \
-  --install xdg-terminal-exec \
   --install gcc \
   --install make
 ```
@@ -40,10 +39,8 @@ If your rpm-ostree rejects the combined form, run the two operations separately 
 
 ```sh
 sudo rpm-ostree override remove firefox firefox-langpacks
-sudo rpm-ostree install zsh neovim ghostty helium-bin stow xdg-terminal-exec gcc make
+sudo rpm-ostree install zsh neovim ghostty helium-bin stow gcc make
 ```
-
-If you do not want the default-terminal integration, drop `xdg-terminal-exec` and skip section 9.
 
 Then reboot:
 
@@ -55,7 +52,7 @@ After reboot, verify:
 
 ```sh
 rpm-ostree status
-command -v zsh ghostty helium nvim stow xdg-terminal-exec
+command -v zsh ghostty helium nvim stow
 ```
 
 ## 3. Make zsh the login shell
@@ -88,7 +85,7 @@ You only need `uv python install 3.14` if you specifically want a separate uv-ma
 ## 5. Clone and stow the configs
 
 ```sh
-mkdir -p ~/.config ~/.local/share/applications
+mkdir -p ~/.config ~/.local/bin
 git clone https://github.com/pratirupm/.files.git ~/.files
 cd ~/.files
 
@@ -104,8 +101,7 @@ Expected links:
 ~/.config/zsh           -> .files/.config/zsh
 ~/.config/ghostty       -> .files/.config/ghostty
 ~/.config/starship.toml -> .files/.config/starship.toml
-~/.config/xdg-terminals.list -> .files/.config/xdg-terminals.list
-~/.local/share/applications/com.mitchellh.ghostty.desktop -> .files/.local/share/applications/com.mitchellh.ghostty.desktop
+~/.local/bin/xdg-terminal-exec -> .files/.local/bin/xdg-terminal-exec
 ```
 
 If a real file or directory already exists at one of those paths, move it aside first. Stow refuses to overwrite unowned files.
@@ -157,23 +153,24 @@ ghostty
 
 The config uses `0xProto Nerd Font Mono`; install it on a fresh machine if `ghostty +list-fonts` does not show it.
 
-## 9. Default terminal: Ghostty
+## 9. Default terminal wrapper
 
-The repo selects Ghostty through `xdg-terminal-exec`:
-
-- `~/.config/xdg-terminals.list` lists `com.mitchellh.ghostty.desktop`.
-- `~/.local/share/applications/com.mitchellh.ghostty.desktop` is the stock Ghostty entry without `--gtk-single-instance=true` and with D-Bus activation disabled, so `--working-directory` is honored.
-
-`xdg-terminal-exec` comes from step 2. After stowing, test it directly:
+The stow package includes the one-file `xdg-terminal-exec` wrapper:
 
 ```sh
-xdg-terminal-exec --print-cmd --dir=/tmp
-xdg-terminal-exec --dir=/tmp
+#!/bin/bash
+exec ghostty -e "$@"
 ```
 
-The first command prints the Ghostty invocation with `--working-directory=/tmp`; the second opens Ghostty in `/tmp`.
+After stowing, it is at `~/.local/bin/xdg-terminal-exec`. Test it with a command:
 
-This controls apps and launchers that follow `xdg-terminal-exec`. Fedora's Nautilus built-in terminal action is patched separately to Ptyxis, so the Files item is not controlled by this file.
+```sh
+xdg-terminal-exec sh -c 'echo hello; sleep 2'
+```
+
+Ghostty opens and runs the command. Callers that pass a command to `xdg-terminal-exec` get Ghostty.
+
+The wrapper expects a command argument; plain `xdg-terminal-exec` runs `ghostty -e` with nothing after `-e` and lets Ghostty report the missing command.
 
 ## 10. Remove Firefox residue
 
@@ -272,7 +269,7 @@ zsh -c 'echo $ZDOTDIR'
 zsh -i -c 'antidote list | head'
 nvim --headless "+qa"
 ghostty +validate-config
-xdg-terminal-exec --print-cmd --dir=/tmp
+command -v xdg-terminal-exec
 ```
 
 For a real Python check, open any project with a `pyproject.toml`:
