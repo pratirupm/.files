@@ -129,7 +129,7 @@ starship --version
 nvim
 ```
 
-lazy.nvim installs the plugins, then Mason installs `basedpyright`, `ruff`, `stylua`, and `tree-sitter-cli` after a short delay. To do it non-interactively:
+lazy.nvim installs the plugins, then Mason installs `ty`, `ruff`, `stylua`, and `tree-sitter-cli` after a short delay. To do it non-interactively:
 
 ```sh
 nvim --headless "+Lazy! install" +qa
@@ -282,7 +282,7 @@ uv run pytest
 nvim
 ```
 
-Expected inside Neovim: basedpyright and ruff attach, `ruff` formats on save, `<leader>tr` runs the nearest pytest test, and `<leader>td` starts a debug session through `uv run --with debugpy`.
+Expected inside Neovim: ty and ruff attach, `ruff` formats on save, `<leader>tr` runs the nearest pytest test, and `<leader>td` starts a debug session through `uv run --with debugpy`.
 
 ## Notes
 

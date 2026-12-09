@@ -14,11 +14,11 @@ This repo is a single GNU Stow package that mirrors `$HOME`. Edit files under `.
 
 ## Nvim
 
-- Python LSP: `basedpyright` + `ruff`; no pyright/ty alongside basedpyright.
+- Python LSP: `ty` + `ruff`; no basedpyright/pyright alongside ty.
 - Format on save: `ruff_organize_imports` then `ruff_format` (Python only).
 - Tests: `neotest-python` + pytest, `.venv/bin/python` with `python3` fallback.
 - Debug: `nvim-dap-python` with `setup("uv")`, debugpy via `uv run --with debugpy`.
-- Mason installs basedpyright, ruff, stylua, tree-sitter-cli, and the NvChad servers.
+- Mason installs ty, ruff, stylua, tree-sitter-cli, and the NvChad servers.
 - Read `.config/nvim/AGENTS.md` before changing Neovim load order or lazy-loading.
 
 ## Zsh

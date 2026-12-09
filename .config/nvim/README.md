@@ -45,7 +45,7 @@ uv run pytest
 uv run python -m your_package
 ```
 
-- **LSP**: `basedpyright` (types) and `ruff` (lint), both installed by Mason. basedpyright uses the project `.venv` when present; `standard` type-checking mode keeps diagnostics focused.
+- **LSP**: `ty` (types) and `ruff` (lint), both installed by Mason. ty auto-discovers the active virtualenv or the project's `.venv`.
 - **Format on save**: `ruff_organize_imports` then `ruff_format`. Lua is not formatted on save; use `:ConformInfo` to inspect formatters.
 - **Tests**: `neotest-python` runs pytest. It uses `.venv/bin/python` when the project has one, otherwise `python3`.
 - **Debug**: `nvim-dap-python` launches debugpy through `uv run --with debugpy`, so no separate debugpy install is needed. Breakpoints and stepping are available immediately.

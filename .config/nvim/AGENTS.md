@@ -19,8 +19,8 @@ Personal NvChad v2.5 config for Python/Lua editing. Edit this repo, never `~/.lo
 
 ## Python setup and traps
 
-- `plugins/mason.lua` is the declarative Mason install list (`run_on_start` after 3 s). It installs `basedpyright`, `ruff`, `stylua`, and `tree-sitter-cli`, plus NvChad's Lua/HTML/CSS servers. Mason cannot install Python, uv, Neovim, a C compiler, or Node/npm.
-- `configs/lspconfig.lua` enables `basedpyright` + `ruff` (plus html/cssls). `basedpyright` runs in `standard` mode and is pointed at `<project>/.venv/bin/python` in `before_init` when the venv exists. Do not add pyright/ty alongside it; duplicate type diagnostics.
+- `plugins/mason.lua` is the declarative Mason install list (`run_on_start` after 3 s). It installs `ty`, `ruff`, `stylua`, and `tree-sitter-cli`, plus NvChad's Lua/HTML/CSS servers. Mason cannot install Python, uv, Neovim, a C compiler, or Node/npm.
+- `configs/lspconfig.lua` enables `ty` + `ruff` (plus html/cssls). ty discovers the active `VIRTUAL_ENV` or `<project>/.venv` itself; no editor-side interpreter override is needed. Do not add basedpyright/pyright alongside it; duplicate type diagnostics.
 - `plugins/python.lua` lazy-loads neotest on commands/keys and nvim-dap on commands/keys. `nvim-dap-python` is a dependency of nvim-dap so `configs/dap.lua` can always require it.
 - `configs/dap.lua` calls `require("dap-python").setup("uv")`; debugpy is launched through `uv run --with debugpy`. No Mason debugpy package is used.
 - `configs/neotest.lua` uses `neotest-python` with `runner = "pytest"`. The interpreter is `<project>/.venv/bin/python` if present, otherwise `python3`. Run `uv sync` first so `.venv` exists.

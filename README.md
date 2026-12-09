@@ -10,7 +10,7 @@ The repo is one stow package that mirrors `$HOME`. There are no install scripts,
 .files/
 ├── .zshenv
 ├── .config/
-│   ├── nvim/       NvChad v2.5, Python (basedpyright + ruff)
+│   ├── nvim/       NvChad v2.5, Python (ty + ruff)
 │   ├── zsh/        Antidote + Oh My Zsh, Python/uv
 │   ├── ghostty/    Vague theme, tabs and splits
 │   └── starship.toml

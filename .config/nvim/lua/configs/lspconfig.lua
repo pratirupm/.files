@@ -8,33 +8,8 @@ if type(diagnostic_signs) == "table" and type(diagnostic_signs.text) == "table" 
 end
 vim.diagnostic.config { signs = false }
 
--- Prefer the project's uv-managed interpreter when one exists. The zsh config
--- activates .venv on cd, but editor processes started from project tabs or
--- external tools still need this fallback.
-vim.lsp.config("basedpyright", {
-  before_init = function(_, config)
-    local root = config.root_dir or vim.fn.getcwd()
-    local python = root .. "/.venv/bin/python"
-
-    if vim.uv.fs_stat(python) then
-      config.settings = vim.tbl_deep_extend("force", config.settings or {}, {
-        python = { pythonPath = python },
-      })
-    end
-  end,
-  settings = {
-    basedpyright = {
-      analysis = {
-        autoSearchPaths = true,
-        diagnosticMode = "openFilesOnly",
-        typeCheckingMode = "standard",
-      },
-      disableTaggedHints = true,
-    },
-  },
-})
-
-local servers = { "html", "cssls", "basedpyright", "ruff" }
+-- ty discovers the active VIRTUAL_ENV or the project's .venv on its own.
+local servers = { "html", "cssls", "ty", "ruff" }
 vim.lsp.enable(servers)
 
 -- Keep the built-in LSP keys (grn/gra/grr/grt) and drop NvChad's extra

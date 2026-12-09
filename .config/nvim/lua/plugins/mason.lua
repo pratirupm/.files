@@ -18,7 +18,7 @@ return {
         "css-lsp",
 
         -- Python type checker, linter, and formatter.
-        "basedpyright",
+        "ty",
         "ruff",
 
         -- Formatters and Tree-sitter parser builds.
