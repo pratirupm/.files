@@ -1,0 +1,29 @@
+# Stow uses this list INSTEAD OF its built-in defaults, so the defaults are
+# repeated here. Package docs and test data stay out of $HOME.
+RCS
+.+,v
+
+CVS
+\.\#.+
+\.cvsignore
+
+\.svn
+_darcs
+\.hg
+
+\.git
+\.gitignore
+\.gitmodules
+
+.+~
+\#.*\#
+
+^/README.*
+^/LICENSE.*
+^/COPYING
+
+^/SILVERBLUE\.md$
+^/AGENTS\.md$
+^/\.github(/|$)
+^/\.test-.*
+\.DS_Store

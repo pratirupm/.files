@@ -1,0 +1,7 @@
+getantidote/use-omz
+ohmyzsh/ohmyzsh path:lib
+ohmyzsh/ohmyzsh path:plugins/git
+ohmyzsh/ohmyzsh path:plugins/python
+zsh-users/zsh-autosuggestions
+zsh-contrib/zsh-eza conditional:has-eza
+zsh-users/zsh-syntax-highlighting
