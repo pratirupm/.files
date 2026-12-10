@@ -3,7 +3,6 @@ theme = "vague"
 
 [editor]
 line-number = "relative"
-restore-session = true
 
 [editor.cursor]
 highlight-line = true
@@ -22,9 +21,6 @@ nbsp = "␣"
 [editor.scroll]
 padding = 8
 smooth = true
-
-[editor.files]
-persistent-undo = true
 
 [editor.bufferline]
 show = "always"

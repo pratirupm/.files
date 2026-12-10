@@ -43,7 +43,7 @@ Check them with `ms --health html` and `ms --health css`.
 
 `config.toml` enables relative line numbers, an 80-column ruler, visible tabs
 and trailing whitespace, current-line highlighting, smooth scrolling,
-persistent undo, session restore, and an always-visible bufferline.
+and an always-visible bufferline.
 
 `languages.toml` soft-wraps Markdown and git commit messages; code stays
 unwrapped.

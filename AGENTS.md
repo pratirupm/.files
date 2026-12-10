@@ -17,7 +17,7 @@ This repo is a single GNU Stow package that mirrors `$HOME`. Edit files under `.
 - Config lives in `.config/mitos/`: `config.toml` selects the Vague theme and display/keymap preferences, `languages.toml` configures Python and prose wrapping, and `themes/vague.toml` is the upstream Helix port.
 - Python stays minimal: `ty` + `ruff` LSP, ruff import sorting and formatting on save. Do not port the old Neovim test or debug plugins.
 - `ty` and `ruff` come from `uv tool install`, not Mason. The HTML/CSS servers come from `npm install -g --prefix ~/.local vscode-langservers-extracted`. Mitos must work without Neovim installed.
-- Keep `Tab`/`Shift-Tab` buffer cycling, `Alt-j`/`Alt-k` line moves, relative numbers, the 80-column ruler, whitespace markers, and persistent undo/session in `config.toml`.
+- Keep `Tab`/`Shift-Tab` buffer cycling, `Alt-j`/`Alt-k` line moves, `x`/`X` line selection, `Ctrl-Space`/`Backspace` expand/shrink, relative numbers, the 80-column ruler, and whitespace markers in `config.toml`.
 - `themes/vague.toml` is vendored from `vague-theme/vague-helix`; keep the filename and theme name `vague`.
 - Check with `ms --health python`, `ms --health html`, and `ms --health css` after changing config.
 
