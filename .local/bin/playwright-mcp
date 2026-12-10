@@ -1,0 +1,14 @@
+#!/bin/sh
+# Launch Playwright MCP with the Chromium revision that Playwright already
+# downloaded. Without --executable-path, Playwright MCP looks for a system
+# Google Chrome install instead of its bundled Chromium.
+set -eu
+
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/ms-playwright"
+chrome=$(find "$cache" -type f -path '*/chrome-linux*/chrome' 2>/dev/null | sort -V | tail -n 1)
+
+if [ -n "$chrome" ]; then
+    exec npx -y @playwright/mcp@latest --headless --executable-path "$chrome" "$@"
+fi
+
+exec npx -y @playwright/mcp@latest --headless "$@"

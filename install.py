@@ -35,18 +35,18 @@ LOG_FILE = LOG_DIR / "install.log"
 OS_RELEASE = Path("/etc/os-release")
 
 OPENCODE_INSTALL_URL = "https://opencode.ai/v2/install"
+MITOS_INSTALL_URL = "https://mitos.computer/install.sh"
 ANTIDOTE_REPO = "https://github.com/mattmc3/antidote.git"
 ANTIDOTE_DIR = HOME / ".local/share/antidote"
+UV_TOOLS = ("ty", "ruff")
+HTML_CSS_PACKAGE = "vscode-langservers-extracted"
 
 DESIRED_PACKAGES = [
     "zsh",
-    "neovim",
     "ghostty",
     "helium-bin",
     "stow",
-    "gcc",
     "git",
-    "fd-find",
     "fzf",
     "lazygit",
     "nautilus-python",
@@ -444,6 +444,7 @@ def build_env() -> dict[str, str]:
     env = os.environ.copy()
     env["PATH"] = os.pathsep.join(
         [
+            str(HOME / ".local/bin"),
             str(HOME / ".opencode/bin"),
             "/usr/local/bin",
             "/usr/bin",
@@ -594,14 +595,20 @@ def stow_configs(args: argparse.Namespace) -> None:
         die("stow is not installed; phase 1 is incomplete.")
 
     remove_old_opencode_symlinks(args)
-    themes = HOME / ".config/opencode/themes"
+    directories = [
+        HOME / ".config/mitos",
+        HOME / ".config/opencode/themes",
+        HOME / ".local/bin",
+    ]
     if args.dry_run:
-        log(f"[dry-run] would create {themes}")
+        for directory in directories:
+            log(f"[dry-run] would create {directory}")
         log(f"[dry-run] would run stow -n -v -t {HOME} . in {REPO_ROOT}")
         log(f"[dry-run] would run stow -v -t {HOME} . in {REPO_ROOT}")
         return
 
-    themes.mkdir(parents=True, exist_ok=True)
+    for directory in directories:
+        directory.mkdir(parents=True, exist_ok=True)
     preview = run(
         ["stow", "-n", "-v", "-t", str(HOME), "."],
         args=args,
@@ -633,30 +640,46 @@ def install_antidote(args: argparse.Namespace) -> None:
     run(["git", "clone", "--depth=1", ANTIDOTE_REPO, str(ANTIDOTE_DIR)], args=args)
 
 
-def install_neovim(args: argparse.Namespace) -> None:
-    if not shutil.which("nvim"):
-        if args.dry_run:
-            log("[dry-run] nvim is not installed; would skip the Neovim bootstrap")
-        else:
-            warn("nvim is not installed; skipping the Neovim bootstrap.")
+def install_mitos(args: argparse.Namespace) -> None:
+    binary = HOME / ".local/bin/ms"
+    if binary.exists():
+        log(f"Mitos is already installed at {binary}")
+        return
+    if args.dry_run:
+        log(f"[dry-run] would download and run {MITOS_INSTALL_URL}")
         return
 
-    proc = run(
-        ["nvim", "--headless", "+Lazy! install", "+qa"],
+    with tempfile.NamedTemporaryFile("w", suffix=".sh", delete=False) as handle:
+        temporary = Path(handle.name)
+    try:
+        download_file(MITOS_INSTALL_URL, temporary, args)
+        if not temporary.read_text(encoding="utf-8", errors="replace").startswith("#!"):
+            die("Downloaded Mitos installer does not look like a shell script.")
+        run(["sh", str(temporary)], args=args)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+    if not binary.exists():
+        die(f"Mitos installer did not create {binary}")
+
+
+def install_python_tools(args: argparse.Namespace) -> None:
+    for tool in UV_TOOLS:
+        run(["uv", "tool", "install", tool], args=args, timeout=600)
+
+
+def install_html_css_tools(args: argparse.Namespace) -> None:
+    if not shutil.which("npm"):
+        if args.dry_run:
+            log("[dry-run] npm is not available; would skip the HTML/CSS language servers")
+        else:
+            warn("npm is not available; skipping the HTML/CSS language servers.")
+        return
+    run(
+        ["npm", "install", "-g", "--prefix", str(HOME / ".local"), HTML_CSS_PACKAGE],
         args=args,
-        check=False,
         timeout=900,
     )
-    if proc.returncode != 0:
-        warn("Neovim plugin install returned a non-zero status; launch nvim to finish it.")
-    proc = run(
-        ["nvim", "--headless", "+MasonToolsInstallSync", "+qa"],
-        args=args,
-        check=False,
-        timeout=900,
-    )
-    if proc.returncode != 0:
-        warn("Mason sync returned a non-zero status; run :MasonToolsInstallSync in nvim.")
 
 
 def validate_ghostty(args: argparse.Namespace) -> None:
@@ -851,11 +874,34 @@ def validate(args: argparse.Namespace, env: dict[str, str]) -> None:
         expect=(".config/zsh",),
         timeout=30,
     )
-    check("Neovim", ["nvim", "--headless", "+qa"], timeout=120)
+    check("Mitos", ["ms", "--version"], timeout=60)
+    check("ty", ["ty", "--version"], timeout=60)
+    check("ruff", ["ruff", "--version"], timeout=60)
+    check(
+        "Mitos Python",
+        ["ms", "--health", "python", "--summary"],
+        timeout=120,
+        expect=("ty", "ruff", "formatter"),
+    )
+    check(
+        "Mitos HTML",
+        ["ms", "--health", "html", "--summary"],
+        expect=("vscode-html-language-server",),
+        timeout=120,
+    )
+    check(
+        "Mitos CSS",
+        ["ms", "--health", "css", "--summary"],
+        expect=("vscode-css-language-server",),
+        timeout=120,
+    )
     check("Ghostty config", ["ghostty", "+validate-config"], timeout=60)
     check("Ghostty theme", ["ghostty", "+list-themes"], expect=("vague",), timeout=60)
 
     for relative in (
+        ".config/mitos/config.toml",
+        ".config/mitos/languages.toml",
+        ".config/mitos/themes/vague.toml",
         ".config/opencode/opencode.json",
         ".config/opencode/cli.json",
         ".config/opencode/themes/vague.json",
@@ -896,9 +942,11 @@ def phase2(args: argparse.Namespace) -> None:
     set_login_shell(args)
     install_opencode(args)
     install_playwright(args, env)
+    install_mitos(args)
+    install_python_tools(args)
+    install_html_css_tools(args)
     stow_configs(args)
     install_antidote(args)
-    install_neovim(args)
     validate_ghostty(args)
     refresh_fonts_and_desktop(args)
     cleanup(args)

@@ -1,6 +1,6 @@
 # Fedora Silverblue fresh setup
 
-A complete setup for a new Silverblue machine: Helium, Ghostty, OpenCode, uv, eza, starship, gh, bun, Neovim, zsh, and the `.files` stow package. No GNOME Tweaks or Refine.
+A complete setup for a new Silverblue machine: Helium, Ghostty, OpenCode, Mitos, uv, eza, starship, gh, bun, zsh, and the `.files` stow package. No GNOME Tweaks or Refine.
 
 Tested against Fedora Silverblue 44. Adjust `VERSION_ID` automatically with `. /etc/os-release`.
 
@@ -41,18 +41,15 @@ sudo rpm-ostree refresh-md
 
 ## 2. Remove Firefox and layer the system packages
 
-One transaction removes Firefox and installs zsh, Neovim, Ghostty, Helium, stow, the C compiler, the CLI tools, the GitHub CLI, and the Nautilus Python bridge:
+One transaction removes Firefox and installs zsh, Ghostty, Helium, stow, the CLI tools, the GitHub CLI, and the Nautilus Python bridge:
 
 ```sh
 sudo rpm-ostree override remove firefox firefox-langpacks \
   --install zsh \
-  --install neovim \
   --install ghostty \
   --install helium-bin \
   --install stow \
-  --install gcc \
   --install git \
-  --install fd-find \
   --install fzf \
   --install lazygit \
   --install nautilus-python \
@@ -63,9 +60,7 @@ sudo rpm-ostree override remove firefox firefox-langpacks \
   --install bun
 ```
 
-- `gcc` compiles Tree-sitter parsers on demand.
-- `git` is needed for the config clone, lazy.nvim, and Antidote.
-- `fd-find` provides `fd` for Telescope.
+- `git` is needed for the config clone and Antidote.
 - `fzf` powers the zsh fzf keybindings.
 - `lazygit` powers `<leader>gg` (optional; drop it if you don’t want it).
 - `nautilus-python` loads the Open in Ghostty extension.
@@ -82,7 +77,7 @@ If your rpm-ostree rejects the combined form, run the two operations separately 
 
 ```sh
 sudo rpm-ostree override remove firefox firefox-langpacks
-sudo rpm-ostree install zsh neovim ghostty helium-bin stow gcc git fd-find fzf lazygit nautilus-python gh uv eza starship bun
+sudo rpm-ostree install zsh ghostty helium-bin stow git fzf lazygit nautilus-python gh uv eza starship bun
 ```
 
 Then reboot:
@@ -95,7 +90,7 @@ After reboot, verify:
 
 ```sh
 rpm-ostree status
-command -v zsh ghostty helium nvim stow gcc git fd fzf lazygit gh uv eza starship bun
+command -v zsh ghostty helium stow git fzf lazygit gh uv eza starship bun
 command -v rg node npm
 rpm -q nautilus-python ripgrep nodejs22 nodejs22-npm
 ```
@@ -147,7 +142,7 @@ Install the Chromium build used by the Playwright MCP server now:
 npx -y -p @playwright/mcp@latest playwright install chromium
 ```
 
-The command uses the Playwright version bundled with `@playwright/mcp`, so the Chromium revision matches. Browsers are cached in `~/.cache/ms-playwright`.
+The command uses the Playwright version bundled with `@playwright/mcp`, so the Chromium revision matches. Browsers are cached in `~/.cache/ms-playwright`. The stow package provides `~/.local/bin/playwright-mcp`, which adds that Chromium path; `opencode.json` launches it through `sh -c` so it works with the OpenCode service PATH.
 
 Notes:
 
@@ -159,7 +154,7 @@ Notes:
 ## 5. Clone and stow the configs
 
 ```sh
-mkdir -p ~/.config/opencode/themes ~/.local/share/nautilus-python/extensions
+mkdir -p ~/.config/mitos ~/.config/opencode/themes ~/.local/bin ~/.local/share/nautilus-python/extensions
 git clone https://github.com/pratirupm/.files.git ~/.files
 cd ~/.files
 
@@ -173,7 +168,9 @@ Expected links:
 ~/.zshenv               -> .files/.zshenv
 ~/.gitconfig            -> .files/.gitconfig
 ~/.fonts                -> .files/.fonts
-~/.config/nvim          -> .files/.config/nvim
+~/.config/mitos/config.toml -> .files/.config/mitos/config.toml
+~/.config/mitos/languages.toml -> .files/.config/mitos/languages.toml
+~/.config/mitos/themes  -> .files/.config/mitos/themes
 ~/.config/zsh           -> .files/.config/zsh
 ~/.config/ghostty       -> .files/.config/ghostty
 ~/.config/opencode/opencode.json -> .files/.config/opencode/opencode.json
@@ -233,26 +230,32 @@ uv --version
 starship --version
 ```
 
-## 7. First Neovim launch
+## 7. Install Mitos and the Python tools
+
+Install Mitos with the upstream installer. It keeps the binary and bundled runtime in `~/.local/share/mitos` and links `ms` into `~/.local/bin`:
 
 ```sh
-nvim
+curl -fsSL https://mitos.computer/install.sh | sh
 ```
 
-lazy.nvim installs the plugins, then Mason installs `ty`, `ruff`, `stylua`, and `tree-sitter-cli` after a short delay. To do it non-interactively:
+Open a new shell so `.zshenv` picks up `~/.local/bin`, then install the Python and web language tooling without Mason:
 
 ```sh
-nvim --headless "+Lazy! install" +qa
-nvim --headless "+MasonToolsInstallSync" +qa
+uv tool install ty
+uv tool install ruff
+npm install -g --prefix ~/.local vscode-langservers-extracted
 ```
 
-Open a Python file in a uv project and check:
+Verify the editor and servers:
 
-```vim
-:checkhealth vim.lsp
-:ConformInfo
-:Lazy
+```sh
+ms --version
+ms --health python
+ms --health html
+ms --health css
 ```
+
+The config lives in `~/.config/mitos`. Open a Python file in a uv project to confirm ty and ruff attach and `ruff` formats on save. Mitos's default keymaps apply; the bufferline and custom keymaps are documented in `.config/mitos/README.md`.
 
 ## 8. First Ghostty launch
 
@@ -362,7 +365,7 @@ Adjust the desktop file name if the package installed a different one.
 
 ## 13. Optional cleanup of old layers
 
-On an existing machine you can remove tools that are no longer needed. Do not remove `gcc`, `git`, or `stow`.
+On an existing machine you can remove tools that are no longer needed. Do not remove `git` or `stow`.
 
 ```sh
 sudo rpm-ostree uninstall brave-browser go vala vim-enhanced
@@ -372,17 +375,30 @@ systemctl reboot
 
 Only do this if you no longer need those packages. `~/.local/bin` comes before `/usr/bin` in `.zshenv`, so an old `gh`, `uv`, or `starship` installer copy would shadow the rpm-ostree package. Remove those copies after layering the RPMs. The old mise and `~/.bun` trees are not used by this config; delete them if you no longer need them.
 
+To remove a Neovim install that this guide no longer uses:
+
+```sh
+sudo rpm-ostree uninstall neovim gcc fd-find
+rm -rf ~/.local/share/nvim ~/.local/state/nvim ~/.cache/nvim
+systemctl reboot
+```
+
+`gcc` and `fd-find` were layered only for Neovim's Tree-sitter builds and Telescope picker in this config; keep them if you use them elsewhere.
+
 The automated equivalent is `python3 install.py --cleanup` for the user-level copies. The layered-package removal remains manual because it creates another rpm-ostree deployment.
 
 ## 14. Final validation
 
 ```sh
-ls -l ~/.config/nvim ~/.config/zsh ~/.config/ghostty ~/.zshenv ~/.config/starship.toml
+ls -l ~/.config/mitos ~/.config/zsh ~/.config/ghostty ~/.zshenv ~/.config/starship.toml
 ls -l ~/.config/opencode/opencode.json ~/.config/opencode/cli.json ~/.config/opencode/themes/vague.json
 stow -n -v -t ~ .
 zsh -c 'echo $ZDOTDIR'
 zsh -i -c 'antidote list | head'
-nvim --headless "+qa"
+ms --version
+ms --health python
+ms --health html
+ms --health css
 ghostty +validate-config
 ls -l ~/.local/share/nautilus-python/extensions/ghostty.py
 uv --version
@@ -402,17 +418,17 @@ For a real Python check, open any project with a `pyproject.toml`:
 cd ~/code/your-project
 uv sync
 uv run pytest
-nvim
+ms
 ```
 
-Expected inside Neovim: ty and ruff attach, `ruff` formats on save, `<leader>tr` runs the nearest pytest test, and `<leader>td` starts a debug session through `uv run --with debugpy`.
+Expected inside Mitos: ty and ruff attach, ruff organizes imports and formats on save, and `:format` uses the ruff CLI.
 
 ## Notes
 
 - The repo is one stow package. `stow -t ~ .` is correct; do not stow individual subdirectories.
 - `.stow-local-ignore` keeps the root docs and `.github` out of `$HOME`.
 - Antidote writes `.zsh_plugins.zsh` inside `.config/zsh`; it is gitignored.
-- Neovim's plugin and Mason data live in `~/.local/share/nvim`, not in the repo.
+- Mitos config is stowed from `.config/mitos`; its state and undo files live in `~/.local/state/mitos`, not in the repo.
 - OpenCode auth, sessions, and service data live in `~/.local/share/opencode`, not in the repo.
-- `gh`, `uv`, `eza`, `starship`, and `bun` are rpm-ostree layers. OpenCode is the only user-level CLI install (`~/.opencode/bin`).
+- `gh`, `uv`, `eza`, `starship`, and `bun` are rpm-ostree layers. OpenCode (`~/.opencode/bin`) and Mitos (`~/.local/share/mitos`) are user-level installs; `ty`, `ruff`, and the HTML/CSS language servers live in `~/.local`.
 - The old component system, tmux config, Go/Rust tooling, and mise setup are not part of this repo.

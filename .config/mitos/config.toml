@@ -1,0 +1,49 @@
+# Mitos configuration. Stow links this file to ~/.config/mitos/config.toml.
+theme = "vague"
+
+[editor]
+line-number = "relative"
+restore-session = true
+
+[editor.cursor]
+highlight-line = true
+
+[editor.rulers]
+columns = [80]
+
+[editor.whitespace]
+render = { default = "none", tab = "all", space = "trailing", nbsp = "all" }
+
+[editor.whitespace.characters]
+tab = "»"
+space = "·"
+nbsp = "␣"
+
+[editor.scroll]
+padding = 8
+smooth = true
+
+[editor.files]
+persistent-undo = true
+
+[editor.bufferline]
+show = "always"
+
+# Cycle the bufferline tabs from normal mode.
+[keys.normal]
+tab = "goto_next_buffer"
+S-tab = "goto_previous_buffer"
+A-j = "move_lines_down"
+A-k = "move_lines_up"
+C-space = "expand_selection"
+backspace = "shrink_selection"
+x = "extend_line_below"
+X = "extend_line_above"
+
+[keys.select]
+A-j = "move_lines_down"
+A-k = "move_lines_up"
+C-space = "expand_selection"
+backspace = "shrink_selection"
+x = "extend_line_below"
+X = "extend_line_above"

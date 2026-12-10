@@ -1,0 +1,21 @@
+# Python: ty for types, ruff for linting, and the ruff CLI for import
+# sorting and formatting on save.
+[[language]]
+name = "python"
+language-servers = [
+  { alternatives = ["ty"] },
+  "ruff",
+]
+auto-format = true
+formatter = { command = "ruff", args = ["format", "--stdin-filename", "%{buffer_name}", "-"] }
+code-actions-on-save = ["source.organizeImports"]
+
+# Prose wraps in the viewport; code stays unwrapped.
+[[language]]
+name = "markdown"
+soft-wrap = { enable = true }
+
+# Commit messages honor the language's 72-column text width.
+[[language]]
+name = "git-commit"
+soft-wrap = { enable = true, wrap-at-text-width = true }
