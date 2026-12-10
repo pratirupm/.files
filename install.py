@@ -260,8 +260,33 @@ def booted_deployment(status: dict) -> dict:
     die("Could not find the booted rpm-ostree deployment.")
 
 
+def base_removals(deployment: dict) -> set[str]:
+    """Return the names of base packages the deployment overrides out.
+
+    rpm-ostree reports each removal as a NEVRA field list with the package name
+    in position 1 (older versions emitted plain strings).
+    """
+    names: set[str] = set()
+    for entry in deployment.get("base-removals", []):
+        if isinstance(entry, str):
+            names.add(entry)
+        elif isinstance(entry, (list, tuple)) and len(entry) > 1:
+            names.add(str(entry[1]))
+    return names
+
+
 def pending_deployment(status: dict) -> bool:
-    return any(not deployment.get("booted", False) for deployment in status.get("deployments", []))
+    """Return True when the default deployment is not the booted one.
+
+    Deployments are ordered by boot priority, so the first entry is the default
+    for the next boot. Non-booted deployments after it are rollback targets,
+    not pending changes.
+    """
+    deployments = status.get("deployments", [])
+    if not deployments:
+        return False
+    default = deployments[0]
+    return bool(default.get("staged")) or not default.get("booted", False)
 
 
 def phase1_needed(args: argparse.Namespace) -> bool:
@@ -272,7 +297,7 @@ def phase1_needed(args: argparse.Namespace) -> bool:
         else:
             die("An rpm-ostree deployment is already pending. Reboot, then rerun.")
     booted = booted_deployment(status)
-    removals = set(booted.get("base-removals", []))
+    removals = base_removals(booted)
     missing = [package for package in DESIRED_PACKAGES if not rpm_installed(package)]
     firefox = [
         package
@@ -378,7 +403,7 @@ def phase1(args: argparse.Namespace) -> bool:
     repos_changed = write_copr_repos(args, version)
 
     booted = booted_deployment(status)
-    removals = set(booted.get("base-removals", []))
+    removals = base_removals(booted)
     firefox = [
         package
         for package in FIREFOX_PACKAGES
