@@ -15,7 +15,7 @@ export DISABLE_AUTO_UPDATE=true
 export PYTHON_VENV_NAME=".venv"
 export PYTHON_VENV_NAMES=(".venv" venv)
 export PYTHON_AUTO_VRUN=true
-
+export VIRTUAL_ENV_DISABLE_PROMPT=1
 has-eza() { (( $+commands[eza] )) }
 
 # use-omz sets ZSH to Antidote's cached OMZ clone. Clear an inherited value so

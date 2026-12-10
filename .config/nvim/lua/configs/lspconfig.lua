@@ -10,6 +10,13 @@ vim.diagnostic.config { signs = false }
 
 -- ty discovers the active VIRTUAL_ENV or the project's .venv on its own.
 local servers = { "html", "cssls", "ty", "ruff" }
+vim.lsp.config("ty", {
+  capabilities = {
+    workspace = {
+      didChangeWatchedFiles = { dynamicRegistration = true },
+    },
+  },
+})
 vim.lsp.enable(servers)
 
 -- Keep the built-in LSP keys (grn/gra/grr/grt) and drop NvChad's extra
